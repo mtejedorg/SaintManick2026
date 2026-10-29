@@ -25,7 +25,7 @@
   <p class="tagline">How Saint Manick is built. The project is in early development, and this page describes the code as it is today.</p>
 
   <h2>Stack</h2>
-  <!-- Sources: project.godot (Godot 4.6, Forward Plus); Documents/GDD.md section 1.2; Documents/CodeArchitecture.md section 8; Documents/HANDOFF.md H4 (audio files are synthetic tones). -->
+  <!-- Sources: project.godot (Godot 4.6, Forward Plus); Documents/GDD.md section 1.2; Documents/CodeArchitecture.md section 8; BACKLOG.md BL-001 (audio files are synthetic tones). -->
   <p>Godot 4.6.3 (Forward+), GDScript only. It is a 3D project: characters are <code>CharacterBody3D</code>, hit areas are <code>Area3D</code>, and the 2.5D look comes from a 3D world filmed by a constrained camera. The audio files are placeholder tones. <code>AudioManager</code> loads clips by name, and some sound effects are not wired up yet.</p>
 
   <h2>Architecture</h2>
@@ -48,7 +48,7 @@
   <p>Nick, the enemies and the camera each run on a node-based hierarchical state machine, so a new behaviour is a new state node, not another branch in an <code>if</code> ladder. The camera's machine (Sidescroll, Transitioning, TopDown) owns the swap between plane-locked and free movement. Every tuning number lives in a <code>Resource</code> (<code>.tres</code>): enemy stats, combo definitions, shop upgrades, run boosters and the player's tuning. Projectiles for the bullet-hell phase come from an object pool and are never freed mid-combat.</p>
 
   <h2>Combat: one damage path</h2>
-  <!-- Sources: Documents/CodeArchitecture.md sections 10 and 13; Documents/HANDOFF.md section 4, trap 0. Files: _core/components/hitbox_3d.gd, hurtbox_3d.gd, damage_info.gd, health_component.gd. -->
+  <!-- Sources: Documents/CodeArchitecture.md sections 10 and 13; Documents/CodeArchitecture.md section 14, first trap. Files: _core/components/hitbox_3d.gd, hurtbox_3d.gd, damage_info.gd, health_component.gd. -->
   <div class="diagram" role="img" aria-label="Diagram: Hitbox3D feeds Hurtbox3D, which calls take_hit with a DamageInfo on the HealthComponent.">
     <div class="node">Hitbox3D<small>an Area3D on an attack</small></div>
     <div class="arrow" aria-hidden="true">&rarr;</div>
@@ -66,7 +66,7 @@
   <p>The suite has 610 tests in 77 files, all passing on 2026-10-28. It runs headless with the project's own framework, and the runner swaps in a temporary save file, so a test never touches a real profile. Every change also gets an import pass, a 300-frame smoke run of the title screen and of the slice, and a log search for script, shader and loader errors. The tests cannot see those errors. A capture tool renders every zone, the HUD and the menus through the real drone camera for visual review. The Windows export has its own gate: the exported build is smoke-tested as well.</p>
 
   <h2>Built solo with AI coding agents</h2>
-  <!-- Sources: .claude/agents/*.md (16 files); .claude/CLAUDE.md (agent routing table, "audit DONE claims" rule); Documents/HANDOFF.md (developer-sonnet / developer-haiku implementers). -->
+  <!-- Sources: .claude/agents/*.md (16 files); .claude/CLAUDE.md (agent routing table, "audit DONE claims" rule); .claude/agents/senior-dev.md (code is written by developer-sonnet sub-agents). -->
   <p>Saint Manick is built solo with AI coding agents (Claude Code). The repository configures sixteen specialist agents in <code>.claude/agents/</code>, and a routing table in <code>CLAUDE.md</code> sends each kind of request to one of them:</p>
   <p><code>code-architect</code> (triage, docs, housekeeping) &middot; <code>senior-dev</code> (multi-file implementation) &middot; <code>ui-designer</code> &middot; <code>ux-designer</code> &middot; <code>tester</code> &middot; <code>qa-reviewer</code> &middot; <code>mechanics-designer</code> &middot; <code>level-designer</code> &middot; <code>artist-2d</code> &middot; <code>artist-3d</code> &middot; <code>vfx-artist</code> &middot; <code>render-pipeline</code> &middot; <code>shader-artist</code> &middot; <code>audio-designer</code> &middot; <code>narrative-designer</code> &middot; <code>librarian</code> (knowledge lookups)</p>
   <p>Two implementer agents, <code>developer-sonnet</code> and <code>developer-haiku</code>, write the code from briefs. They live in the author's own agent folder, outside the repository. One house rule: an agent's &ldquo;done&rdquo; report is checked against the logs before anything is built on it.</p>

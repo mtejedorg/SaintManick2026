@@ -55,6 +55,9 @@ const DARK_BASE_TINT_WEIGHT := 0.18
 const DARK_BASE_ROUGHNESS := 0.55
 
 const RIM_MATERIAL := preload("res://assets/shaders/neon_rim_material.tres")
+const DISSOLVE_SHADER := preload("res://assets/shaders/death_dissolve.gdshader")
+## D38 (a): the player's death dissolve length (real seconds).
+const DISSOLVE_SECONDS := 0.6
 const XRAY_SHADER := preload("res://assets/shaders/neon_rim_xray.gdshader")
 
 ## X2: procedural anticipation for the static (un-animated) bodies. Squash Y / bulge X,Z over
@@ -97,6 +100,11 @@ var _pivot_base_position: Vector3 = Vector3.ZERO
 var _anticipation_tween: Tween = null
 var _anticipating: bool = false
 var _xray_material: ShaderMaterial = null
+## D38 (a) dissolve state: the stand-in materials, the originals they replaced, the tween.
+var _dissolve: float = 0.0
+var _dissolve_materials: Array[ShaderMaterial] = []
+var _saved_materials: Dictionary = {}
+var _dissolve_tween: Tween = null
 
 func _ready() -> void:
 	skinned_meshes.clear()
@@ -126,6 +134,7 @@ func _ready() -> void:
 	_rim_material_instance = RIM_MATERIAL.duplicate() as ShaderMaterial
 	_rim_material_instance.set_shader_parameter("rim_color", _base_rim_color)
 	_rim_material_instance.set_shader_parameter("rim_strength", _base_rim_strength)
+	_rim_material_instance.set_shader_parameter("dissolve", 0.0)
 	if xray_when_occluded:
 		_xray_material = ShaderMaterial.new()
 		_xray_material.shader = XRAY_SHADER
@@ -421,6 +430,112 @@ func play_death(seconds: float = 0.25) -> Tween:
 		death_tween.tween_interval(anim_delay)
 	death_tween.tween_property(target, "scale", target.scale * DEATH_SCALE_FRACTION, seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	return death_tween
+
+## D38 (a): Nick's death dissolve. Swaps every mesh's base material for a death_dissolve.gdshader
+## stand-in (albedo / roughness / metallic / emission copied from the original StandardMaterial3D),
+## drops the x-ray pass, and tweens `dissolve` 0 -> 1 over `seconds` of REAL time (the death
+## hit-stop does not slow it) on both the stand-ins and the rim overlay. Enemies keep play_death.
+## reset_dissolve() puts the original materials, the x-ray pass and dissolve = 0 back.
+func play_dissolve(seconds: float = DISSOLVE_SECONDS) -> void:
+	if _rim_material_instance == null:
+		return
+	_kill_dissolve_tween()
+	if _dissolve_materials.is_empty():
+		_swap_in_dissolve_materials()
+	if _rim_material_instance.next_pass != null:
+		_rim_material_instance.next_pass = null # the x-ray silhouette would outlive the body
+	_set_dissolve(0.0)
+	if not is_inside_tree() or seconds <= 0.0:
+		_set_dissolve(1.0)
+		return
+	_dissolve_tween = create_tween().set_ignore_time_scale(true)
+	_dissolve_tween.tween_method(_set_dissolve, 0.0, 1.0, seconds)
+
+## D38 (a): undo play_dissolve (respawn, new run). Safe to call when nothing dissolved.
+func reset_dissolve() -> void:
+	_kill_dissolve_tween()
+	if _rim_material_instance == null:
+		return
+	_set_dissolve(0.0)
+	for sm: MeshInstance3D in _saved_materials.keys():
+		if not is_instance_valid(sm):
+			continue
+		var saved: Dictionary = _saved_materials[sm]
+		sm.material_override = saved["override"]
+		var surfaces: Array = saved["surfaces"]
+		for i in surfaces.size():
+			sm.set_surface_override_material(i, surfaces[i])
+	_saved_materials.clear()
+	_dissolve_materials.clear()
+	if xray_when_occluded and _xray_material != null:
+		_rim_material_instance.next_pass = _xray_material
+
+## The dissolve amount right now (0 = whole, 1 = gone).
+func get_dissolve() -> float:
+	return _dissolve
+
+## True while the dissolve stand-in materials are on the meshes.
+func is_dissolving() -> bool:
+	return not _dissolve_materials.is_empty()
+
+func _set_dissolve(amount: float) -> void:
+	_dissolve = amount
+	if _rim_material_instance:
+		_rim_material_instance.set_shader_parameter("dissolve", amount)
+	for mat in _dissolve_materials:
+		mat.set_shader_parameter("dissolve", amount)
+
+func _kill_dissolve_tween() -> void:
+	if _dissolve_tween and _dissolve_tween.is_valid():
+		_dissolve_tween.kill()
+	_dissolve_tween = null
+
+## Every mesh under the visual -- the rim-less accessories (bionic arm) included, so nothing
+## floats on after the body is gone.
+func _collect_dissolve_meshes(node: Node, out: Array[MeshInstance3D]) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			out.append(child)
+		_collect_dissolve_meshes(child, out)
+
+func _swap_in_dissolve_materials() -> void:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_dissolve_meshes(self, meshes)
+	var converted: Dictionary = {} # source material -> its stand-in (shared sources share one)
+	for sm in meshes:
+		if sm.mesh == null:
+			continue
+		var surfaces: Array = []
+		for i in sm.mesh.get_surface_count():
+			surfaces.append(sm.get_surface_override_material(i))
+		_saved_materials[sm] = {"override": sm.material_override, "surfaces": surfaces}
+		if sm.material_override != null:
+			sm.material_override = _dissolve_material_for(sm.material_override, converted)
+			continue
+		for i in sm.mesh.get_surface_count():
+			sm.set_surface_override_material(i, _dissolve_material_for(sm.get_active_material(i), converted))
+
+func _dissolve_material_for(source: Material, converted: Dictionary) -> ShaderMaterial:
+	if converted.has(source):
+		return converted[source]
+	var mat := ShaderMaterial.new()
+	mat.shader = DISSOLVE_SHADER
+	var std := source as StandardMaterial3D
+	if std != null:
+		mat.set_shader_parameter("albedo_color", std.albedo_color)
+		if std.albedo_texture != null:
+			mat.set_shader_parameter("albedo_tex", std.albedo_texture)
+		mat.set_shader_parameter("roughness", std.roughness)
+		mat.set_shader_parameter("metallic", std.metallic)
+		if std.emission_enabled:
+			mat.set_shader_parameter("emission_color", std.emission)
+			mat.set_shader_parameter("emission_energy", std.emission_energy_multiplier)
+	else:
+		mat.set_shader_parameter("albedo_color", Color(0.5, 0.5, 0.55, 1.0))
+	mat.set_shader_parameter("dissolve", 0.0)
+	converted[source] = mat
+	_dissolve_materials.append(mat)
+	return mat
 
 ## The owner's EnemyAnimator death clip time (read via has_node; 0 without an animator).
 func _death_anim_seconds() -> float:

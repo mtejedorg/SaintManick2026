@@ -142,6 +142,11 @@ const BASS_DROP_RING_SECONDS := 0.3
 ## P10: the detonation's white screen flash (ComboFlash plays it: peak alpha, fade seconds).
 const BASS_DROP_FLASH_ALPHA := 0.35
 const BASS_DROP_FLASH_SECONDS := 0.05
+## D38 (a): the lethal hit's one white screen flash, then Nick dissolves over DEATH_DISSOLVE_SECONDS
+## of real time under the DESTROYED BY card (the death beat is 0.9 s).
+const DEATH_FLASH_ALPHA := 0.5
+const DEATH_FLASH_SECONDS := 0.05
+const DEATH_DISSOLVE_SECONDS := 0.6
 const ShockRingScript := preload("res://vfx/shock_ring.gd")
 ## Capsule half-height: Nick's origin is the capsule centre, his feet are this far below.
 const FEET_OFFSET := 1.0
@@ -190,6 +195,7 @@ func _ready() -> void:
 	SignalBus.downbeat.connect(_on_downbeat)
 	SignalBus.beat.connect(_on_beat)
 	SignalBus.player_respawned.connect(_on_player_respawned)
+	SignalBus.run_started.connect(_on_run_started)
 	SignalBus.player_life_lost.connect(_on_player_life_lost)
 	SignalBus.hit_blocked.connect(_on_hit_blocked)
 	last_safe_position = global_position
@@ -381,7 +387,14 @@ func _on_player_respawned() -> void:
 	SignalBus.bass_drop_armed.emit(false)
 	if animation_controller:
 		animation_controller.play("idle")
+	if character_visual:
+		character_visual.reset_dissolve() # D38 (a): whole again
 	_update_rest_rim()
+
+## D38 (a): a new run never starts on a dissolved Nick.
+func _on_run_started() -> void:
+	if character_visual:
+		character_visual.reset_dissolve()
 
 ## K11 (D20): the death beat. Input locks at once (no press is recorded, movement reads
 ## zero) and Nick enters StateDead, which holds the death clip until the respawn
@@ -395,6 +408,12 @@ func _on_died() -> void:
 	consume_jump_buffer()
 	pending_attack_heavy = false
 	pending_hurt = null
+	# D38 (a): one white flash on the lethal hit (skipped under Reduce Flashes), then the body
+	# dissolves in real time under the death card.
+	if not GameManager.reduce_flashes():
+		SignalBus.screen_flash_requested.emit(DEATH_FLASH_ALPHA, DEATH_FLASH_SECONDS)
+	if character_visual:
+		character_visual.play_dissolve(DEATH_DISSOLVE_SECONDS)
 	if state_machine and state_machine.get_node_or_null("StateDead"):
 		state_machine.transition_to.call_deferred("StateDead")
 	elif animation_controller:

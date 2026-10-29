@@ -101,6 +101,57 @@ func set_ambience_volume(db: float) -> void:
 	if _ambience_player:
 		_ambience_player.volume_db = db
 
+## D52 (b): the music ducks under a low-pass (an AudioEffectLowPassFilter on the Music bus,
+## cutoff swept down to MUSIC_LOWPASS_CUTOFF_HZ over MUSIC_LOWPASS_SECONDS) while the elevator's
+## quiet last leg foreshadows the boss. Off again -- at once, the boss track must start clean --
+## on boss_spawned, a respawn and a new run. Idempotent; a no-op when the bus is missing.
+const MUSIC_BUS := "Music"
+const MUSIC_LOWPASS_CUTOFF_HZ := 800.0
+const MUSIC_LOWPASS_OPEN_HZ := 20500.0
+const MUSIC_LOWPASS_SECONDS := 0.5
+var _music_lowpass: AudioEffectLowPassFilter = null
+var _music_lowpass_tween: Tween = null
+
+func set_music_lowpass(on: bool) -> void:
+	var bus := AudioServer.get_bus_index(MUSIC_BUS)
+	if bus < 0:
+		return
+	if _music_lowpass_tween and _music_lowpass_tween.is_valid():
+		_music_lowpass_tween.kill()
+	_music_lowpass_tween = null
+	if not on:
+		_remove_music_lowpass(bus)
+		return
+	if _music_lowpass != null and _music_lowpass_index(bus) >= 0:
+		return # already ducked (or ducking)
+	_music_lowpass = AudioEffectLowPassFilter.new()
+	_music_lowpass.cutoff_hz = MUSIC_LOWPASS_OPEN_HZ
+	AudioServer.add_bus_effect(bus, _music_lowpass)
+	_music_lowpass_tween = create_tween()
+	_music_lowpass_tween.tween_property(_music_lowpass, "cutoff_hz", MUSIC_LOWPASS_CUTOFF_HZ, MUSIC_LOWPASS_SECONDS)
+
+## True while the duck is on the Music bus.
+func is_music_lowpass_active() -> bool:
+	var bus := AudioServer.get_bus_index(MUSIC_BUS)
+	return bus >= 0 and _music_lowpass != null and _music_lowpass_index(bus) >= 0
+
+## The duck's current cutoff (Hz); 0 when it is off.
+func music_lowpass_cutoff_hz() -> float:
+	return _music_lowpass.cutoff_hz if is_music_lowpass_active() else 0.0
+
+func _music_lowpass_index(bus: int) -> int:
+	for i in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, i) == _music_lowpass:
+			return i
+	return -1
+
+func _remove_music_lowpass(bus: int) -> void:
+	if _music_lowpass != null:
+		var index := _music_lowpass_index(bus)
+		if index >= 0:
+			AudioServer.remove_bus_effect(bus, index)
+	_music_lowpass = null
+
 # ---------------------------------------------------------------------------
 # Signal connections — triggered by SignalBus
 # ---------------------------------------------------------------------------
@@ -148,6 +199,7 @@ static func should_stop_music_on_death(lives_remaining: int) -> bool:
 ## F5: back at the checkpoint — make sure its zone track is playing (play_music skips a
 ## track that is already running, so a surviving zone track is not restarted).
 func _on_player_respawned() -> void:
+	set_music_lowpass(false) # D52 (b)
 	var clip := music_for_tier(tier_for_zone(GameManager.checkpoint_zone))
 	if clip != "":
 		play_music(clip)
@@ -223,6 +275,7 @@ func _on_zone_entered(zone_name: String) -> void:
 
 
 func _on_boss_spawned(boss_name: String) -> void:
+	set_music_lowpass(false) # D52 (b): the foreshadow ends, the boss track starts clean
 	play_sfx("boss_bar_appear")
 	# Only the Headliner takes over the soundtrack; the Enforcer miniboss
 	# keeps its zone music running under the miniboss health bar.
@@ -269,6 +322,7 @@ func _on_boss_died() -> void:
 ## boss-music flag so the next run's Enforcer kill doesn't cut the zone music, and forget
 ## the last track so the first zone entry starts its music fresh.
 func _on_run_started() -> void:
+	set_music_lowpass(false) # D52 (b)
 	_boss_music_active = false
 	_current_music = ""
 

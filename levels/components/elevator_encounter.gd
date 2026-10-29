@@ -25,6 +25,13 @@ signal encounter_completed
 ## Flickers for `flicker_beats` beats each time the platform lurches to a stop (optional).
 @export var ride_light: OmniLight3D
 @export var flicker_beats: int = 3
+## D52 (b): the quiet last leg (after the final wave, enemy-free) foreshadows the boss: the Zone 10
+## spotlights are switched on and aimed at the dormant Headliner's spot on the dock above, and
+## the music ducks under a low-pass. Cleared on boss_spawned and on a respawn. The dormant-boss
+## gating itself is untouched -- these are lights and a filter, nothing more.
+@export var foreshadow_spot_left: SpotLight3D
+@export var foreshadow_spot_right: SpotLight3D
+@export var foreshadow_target: Node3D # the dormant Headliner
 const LURCH_SHAKE_STRENGTH := 0.2
 const LURCH_SHAKE_DURATION := 0.3
 const FLICKER_LOW := 0.15
@@ -45,6 +52,10 @@ var _halted_stop: int = -1
 var _flicker_left: int = 0
 var _light_energy: float = 0.0
 var _flicker_tween: Tween = null
+## D52 (b): true between the last leg's start and boss_spawned / respawn; the spots' authored
+## transform and visibility are kept to restore.
+var _foreshadowing: bool = false
+var _spot_restore: Dictionary = {} # SpotLight3D -> {"transform": Transform3D, "visible": bool}
 
 func _ready() -> void:
 	if platform:
@@ -54,6 +65,7 @@ func _ready() -> void:
 	if entry_trigger:
 		entry_trigger.body_entered.connect(_on_entry_trigger_entered)
 	SignalBus.player_respawned.connect(_on_player_respawned)
+	SignalBus.boss_spawned.connect(_on_boss_spawned)
 	if ride_light:
 		_light_energy = ride_light.light_energy
 
@@ -62,6 +74,7 @@ func _ready() -> void:
 ## A completed elevator is left alone.
 func _on_player_respawned() -> void:
 	_generation += 1
+	end_boss_foreshadow() # D52 (b): also after a completed ride (Nick respawns dock-side)
 	if completed or not is_active:
 		return
 	if spawner:
@@ -187,7 +200,43 @@ func _on_wave_cleared() -> void:
 		is_cooldown = true
 		cooldown_timer = wave_cooldown
 	else:
+		begin_boss_foreshadow() # the last leg is enemy-free: let it hint at what waits above
 		_check_completion()
+
+## D52 (b): spots on and aimed at the dormant Headliner, music under a low-pass. Idempotent.
+func begin_boss_foreshadow() -> void:
+	if _foreshadowing:
+		return
+	_foreshadowing = true
+	for spot in [foreshadow_spot_left, foreshadow_spot_right]:
+		if spot == null or not is_instance_valid(spot):
+			continue
+		_spot_restore[spot] = {"transform": spot.transform, "visible": spot.visible}
+		spot.visible = true
+		if foreshadow_target != null and spot.is_inside_tree() and foreshadow_target.is_inside_tree():
+			var aim := foreshadow_target.global_position
+			if not aim.is_equal_approx(spot.global_position):
+				spot.look_at(aim, Vector3.UP if absf((aim - spot.global_position).normalized().y) < 0.99 else Vector3.FORWARD)
+	AudioManager.set_music_lowpass(true)
+
+## D52 (b): the foreshadow ends (boss_spawned, respawn): spots back to their authored aim and
+## state, the filter off. Safe to call when nothing is foreshadowed.
+func end_boss_foreshadow() -> void:
+	if not _foreshadowing:
+		return
+	_foreshadowing = false
+	for spot in _spot_restore.keys():
+		if is_instance_valid(spot):
+			spot.transform = _spot_restore[spot]["transform"]
+			spot.visible = _spot_restore[spot]["visible"]
+	_spot_restore.clear()
+	AudioManager.set_music_lowpass(false)
+
+func is_foreshadowing() -> bool:
+	return _foreshadowing
+
+func _on_boss_spawned(_boss_name: String) -> void:
+	end_boss_foreshadow()
 
 func _check_completion() -> void:
 	if not is_active:

@@ -34,7 +34,7 @@ On success, the suite outputs `Result: SUCCESS` and exits with process code `0`.
 grep -iE "SCRIPT ERROR|Parse Error|Compile Error|Failed to load|SHADER ERROR|Failed loading resource|No loader found|Blender path|clash|renamed|already in the scene|Load Error" /tmp/imp.log /tmp/smoke_title.log /tmp/smoke.log
 ```
 
-Pass = exit 0 on all commands, zero grep hits (the two exit-time leak lines are known), test count at or above the last known-good baseline (currently **685**). Visual gate: `tools/capture/capture_scene.tscn` (see `.claude/CLAUDE.md`).
+Pass = exit 0 on all commands, zero grep hits (the two exit-time leak lines are known), test count at or above the last known-good baseline (currently **698**). Visual gate: `tools/capture/capture_scene.tscn` (see `.claude/CLAUDE.md`).
 
 ---
 
@@ -152,3 +152,6 @@ For features and visual/game-feel parameters that cannot be fully validated prog
 **Sequence-break probes:** double-jump at every gate and the Zone 7 barrier (none passable); top-down walls during the 1.5 s shift; the Zone 7 pocket behind the barrier must be unreachable.
 
 **Round-4 feel items (never seen in motion):** staged wave drops land on their ring on the beat; the elevator halts at 5 m and 10 m with a lurch until its wave is cleared; katana trail / dash streak / landing dust; telegraph footprints under Runner, Bruiser, Enforcer, Headliner; Bruiser steel rim and break flash; shield ripples on the Enforcer and Headliner; combo flash only at the cap or every 10th hit; ambient motes and trim flicker; the Headliner marquee turns magenta in phase 2; scene fades with ACQUIRING SIGNAL…
+
+
+**Hit-stop tiers to compare by hand (D37, owner 29 Oct):** applied (batch P, `_core/juice/hit_stop.gd` consts): light 0.04 s at 0.10 time scale · heavy 0.07 s at 0.08 · finisher (damage ≥ 32) 0.11 s at 0.05 · kill 0.12 s at 0.05 plus a 0.12 s / 0.2 shake · blocked and shield-absorbed hits none. VFX-lens alternative: light 0.035 s at 0.1 · heavy 0.09 s at 0.05 · kill 0.12 s plus 0.12 shake. Feel-lens note: the finisher tier is what makes Tri-Cut / Launcher / Battery Ram land heavier than a generic heavy; the death beat is separate (0.9 s at 0.05, `PlayerTuning.death_beat_seconds`). Try each on a Runner chain and on a Bruiser shield break.

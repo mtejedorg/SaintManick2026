@@ -2084,7 +2084,7 @@ size = Vector3(8, 0.12, 0.12)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
 
-[node name="ElevatorEncounter" type="Node3D" parent="." node_paths=PackedStringArray("platform", "spawner", "entry_trigger", "target_path", "exit_path", "ride_light")]
+[node name="ElevatorEncounter" type="Node3D" parent="." node_paths=PackedStringArray("platform", "spawner", "entry_trigger", "target_path", "exit_path", "ride_light", "foreshadow_spot_left", "foreshadow_spot_right", "foreshadow_target")]
 script = ExtResource("19_elevator_encounter")
 platform = NodePath("../ElevatorPlatform")
 spawner = NodePath("../ElevatorPlatform/ElevatorSpawner")
@@ -2096,6 +2096,9 @@ speed = 2.0
 wave_cooldown = 1.0
 waves = [SubResource("Resource_z9_w1"), SubResource("Resource_z9_w2")]
 ride_light = NodePath("../ElevatorPlatform/Z9_ElevatorLight")
+foreshadow_spot_left = NodePath("../Z10_Dressing/Truss/Z10_SpotL")
+foreshadow_spot_right = NodePath("../Z10_Dressing/Truss/Z10_SpotR")
+foreshadow_target = NodePath("../Headliner")
 
 [node name="ElevatorEntryTrigger" type="Area3D" parent="ElevatorEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 407, -4.0, 0)

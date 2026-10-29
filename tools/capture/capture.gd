@@ -121,6 +121,9 @@ func _run() -> void:
 	await _swing_shot("vfx_swing_light", false)
 	await _swing_shot("vfx_swing_heavy", true)
 
+	# D38 (a): Nick 0.3 s into his death dissolve.
+	await _death_dissolve_shot()
+
 	# VCR-only variant of one zone so the overlay can be judged in isolation.
 	vcr.visible = true
 	_place(zone_shots[4]["pos"], "side", 4)
@@ -205,6 +208,28 @@ func _swing_shot(shot_name: String, heavy: bool) -> void:
 	_save(shot_name)
 	player.state_machine.transition_to("StateIdle")
 	# Let the idle pose settle before freezing him again (the lineup close-ups reuse this body).
+	for i in 40:
+		await get_tree().physics_frame
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	await _frames(2)
+
+## D38 (a): wakes Nick, runs the lethal-hit path (flash + dissolve, no GameManager side effects),
+## shoots 0.3 s of real time later from the close side camera, then restores him and freezes him again.
+func _death_dissolve_shot() -> void:
+	_place(zone_shots[0]["pos"], "side", 1)
+	var pos: Vector3 = zone_shots[0]["pos"]
+	camera.base_position = pos + Vector3(0.0, 1.3, 4.2)
+	camera.global_position = pos + Vector3(0.0, 1.3, 4.2)
+	camera.rotation = Vector3.ZERO
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	await _frames(2)
+	player.global_position = pos
+	player.velocity = Vector3.ZERO
+	player.call("_on_died")
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	await _frames(1)
+	_save("death_dissolve")
+	player.call("_on_player_respawned")
 	for i in 40:
 		await get_tree().physics_frame
 	player.process_mode = Node.PROCESS_MODE_DISABLED

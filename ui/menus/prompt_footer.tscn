@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/prompt_footer.gd" id="1_footer"]
+
+[node name="PromptFooter" type="Label"]
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+text = "ENTER SELECT · ESC BACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("1_footer")

@@ -6,6 +6,9 @@ var attack_step: int = 0
 
 func enter() -> void:
 	attack_step = 0
+	# X2: the strike snap that releases the telegraph's wind-up.
+	if enforcer.character_visual:
+		enforcer.character_visual.play_strike_snap()
 	_execute_attack()
 
 func _execute_attack() -> void:

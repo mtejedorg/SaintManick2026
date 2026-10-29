@@ -8,8 +8,8 @@ extends Node
 ##   top-down has landed, and BASS DROP READY the first time the meter is full;
 ## - one-shot hints, shown once ever (PlayerProfile.seen_hints bitmask via GameManager; a demo
 ##   run keeps them in memory only and never saves): the first blocked hit (SHIELDED), the first
-##   combo reaching CHAIN_HINT_COMBO (TRI-CUT), and -- only if SignalBus has it -- the first
-##   enemy_telegraphed (WHITE RIM).
+##   combo reaching CHAIN_HINT_COMBO (TRI-CUT), and the first SignalBus.enemy_telegraphed
+##   (WHITE RIM).
 
 ## Seconds after the first top-down camera_shift_finished(true) before the top-down card.
 @export var top_down_delay: float = 1.5
@@ -27,8 +27,6 @@ const HINT_CHAIN := 2
 const HINT_TELEGRAPH := 4
 ## The combo count whose first arrival shows the TRI-CUT hint.
 const CHAIN_HINT_COMBO := 3
-## The telegraph signal another batch adds to SignalBus; connected only if it exists.
-const TELEGRAPH_SIGNAL := &"enemy_telegraphed"
 
 ## Bumped on reset / life lost: a pending card only fires if its token is still current.
 var _token: int = 0
@@ -43,8 +41,7 @@ func _ready() -> void:
 	SignalBus.ability_meter_changed.connect(_on_ability_meter_changed)
 	SignalBus.hit_blocked.connect(_on_hit_blocked)
 	SignalBus.combo_increased.connect(_on_combo_increased)
-	if SignalBus.has_signal(TELEGRAPH_SIGNAL):
-		SignalBus.connect(TELEGRAPH_SIGNAL, _on_enemy_telegraphed)
+	SignalBus.enemy_telegraphed.connect(_on_enemy_telegraphed)
 
 func _on_run_started() -> void:
 	_token += 1

@@ -6,6 +6,8 @@ This document outlines the testing architecture, runner instructions, and manual
 
 ## 1. Automated Headless Test Suite
 
+**Autoplay and respawn matrix (29 Oct):** `tests/cases/test_autoplay.gd` drives a bot through the slice at 8x (`tests/framework/autoplay_bot.gd`, `slice_harness.gd`) and `test_respawn_matrix.gd` kills Nick in every zone; together they add ~1 min to the suite. **Static typing:** `test_batch_x_code.gd` fails on any untyped/unsafe warning under `_core/` (probe: `tests/framework/core_typing_probe.gd`).
+
 **Hermetic since round 4:** `tests/framework/test_runner.gd` swaps `SaveManager.save_path` to `user://test_profile_<pid>.tres` before the first case and gives every case a fresh `PlayerProfile`; the suite fails if the real `user://save_data.tres` changes during the run. `-- --only=<substring>` runs a subset of case files. The headless log must contain zero `Parameter "material" is null` lines; the two remaining `ERROR` lines (an unknown state name, an out-of-range tuning value) are tests exercising error paths on purpose.
 
 Saint Manick features a self-contained, custom GDScript test framework designed to run headless and validate core gameplay and persistence logic.
@@ -32,7 +34,7 @@ On success, the suite outputs `Result: SUCCESS` and exits with process code `0`.
 grep -iE "SCRIPT ERROR|Parse Error|Compile Error|Failed to load|SHADER ERROR|Failed loading resource|No loader found|Blender path|clash|renamed|already in the scene|Load Error" /tmp/imp.log /tmp/smoke_title.log /tmp/smoke.log
 ```
 
-Pass = exit 0 on all commands, zero grep hits (the two exit-time leak lines are known), test count at or above the last known-good baseline (currently **610**). Visual gate: `tools/capture/capture_scene.tscn` (see `.claude/CLAUDE.md`).
+Pass = exit 0 on all commands, zero grep hits (the two exit-time leak lines are known), test count at or above the last known-good baseline (currently **685**). Visual gate: `tools/capture/capture_scene.tscn` (see `.claude/CLAUDE.md`).
 
 ---
 

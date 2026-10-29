@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/menus/pause_menu.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://ui/theme/neon_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/menus/options_menu.tscn" id="3_options"]
+[ext_resource type="PackedScene" path="res://ui/menus/prompt_footer.tscn" id="4_footer"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -44,12 +45,7 @@ theme_override_constants/separation = 28
 
 [node name="PauseTitle" type="Label" parent="Root/MenuPanel/PanelVBox"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0.961, 1, 0.8)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 56
+theme_type_variation = &"HeroTitleMedium"
 text = "PAUSED"
 horizontal_alignment = 1
 
@@ -138,6 +134,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
 text = "PAUSE   Esc · Start"
+
+[node name="PromptFooter" parent="Root/MenuPanel/PanelVBox" instance=ExtResource("4_footer")]
+layout_mode = 2
 
 [node name="OptionsMenu" parent="Root" instance=ExtResource("3_options")]
 layout_mode = 1

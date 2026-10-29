@@ -55,10 +55,11 @@ const SHAKE_STEP_TIME := 0.05
 @onready var booster_button: Button = $Background/Margin/VBox/BoosterButton
 @onready var start_button: Button = $Background/Margin/VBox/StartRunButton
 @onready var back_button: Button = $Background/Margin/VBox/BackButton
-## U4: the focused row's ShopUpgrade.description (one dim line under the columns).
-@onready var description_label: Label = $Background/Margin/VBox/DescriptionRow/DescriptionLabel
+## U4: the focused row's ShopUpgrade.description. XU3: it sits in a panel that fills the band
+## between the two columns and the booster row, and wraps.
+@onready var description_label: Label = $Background/Margin/VBox/DescriptionPanel/DescriptionRow/DescriptionLabel
 ## I8: the focused row's name in cyan, prefixing the description ("MAX HP +20 — ...").
-@onready var description_name_label: Label = $Background/Margin/VBox/DescriptionRow/DescriptionName
+@onready var description_name_label: Label = $Background/Margin/VBox/DescriptionPanel/DescriptionRow/DescriptionName
 
 ## Slot 1 is the scene's BoosterButton; slots 2..N are created in code, in order, right
 ## after it (see _sync_booster_slot_buttons).
@@ -435,6 +436,8 @@ func _cycle_booster_slot(slot: int) -> void:
 	_update_booster_buttons()
 
 func _on_start_run() -> void:
+	if SceneTransition.is_busy():
+		return # XU4: no second run while the fade is up
 	if GameManager:
 		GameManager.start_new_run()
 	change_scene.call(SLICE_SCENE)

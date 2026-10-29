@@ -250,8 +250,12 @@ func test_game_over_screen_names_the_killer() -> void:
 	GameManager.last_killer = "RUNNER"
 	var screen = load(GAME_OVER_SCENE).instantiate()
 	add_child(screen)
-	assert_true(screen.summary_label.text.contains("DESTROYED BY RUNNER"), "Game Over shows the cause line")
-	assert_true(screen.summary_label.visible, "...and the summary is visible")
+	# XU3: the cause line moved from the summary label into the stats grid.
+	var cells: Array[String] = []
+	for child in screen.stats_grid.get_children():
+		cells.append((child as Label).text)
+	assert_true(cells.has("DESTROYED BY") and cells.has("RUNNER"), "Game Over shows the cause row in its stats grid")
+	assert_false(screen.summary_label.text.contains("DESTROYED BY"), "...and no longer duplicates it in the summary")
 	screen.queue_free()
 
 # --- I7 ------------------------------------------------------------------------------

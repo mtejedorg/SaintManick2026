@@ -10,7 +10,7 @@ var inactive_pool: Array[Node] = []
 func _ready() -> void:
 	if template:
 		for i in range(initial_pool_size):
-			var obj = template.instantiate()
+			var obj := template.instantiate()
 			add_child(obj)
 			release(obj)
 
@@ -25,11 +25,11 @@ func acquire() -> Node:
 	if obj:
 		# Call on_acquire if the method exists
 		if obj.has_method("on_acquire"):
-			obj.on_acquire()
+			obj.call("on_acquire")
 		
 		# Enable visibility
 		if obj is Node3D:
-			obj.visible = true
+			(obj as Node3D).visible = true
 		
 		# Enable physics/idle processing
 		obj.set_process(true)
@@ -57,12 +57,12 @@ func release(obj: Node) -> void:
 		
 	# Call on_release if the method exists
 	if obj.has_method("on_release"):
-		obj.on_release()
+		obj.call("on_release")
 		
 	# Set visibility to false and move to a distant safe coordinate
 	if obj is Node3D:
-		obj.visible = false
-		obj.global_position = Vector3(9999, 9999, 9999)
+		(obj as Node3D).visible = false
+		(obj as Node3D).global_position = Vector3(9999, 9999, 9999)
 		
 	# Disable processing
 	obj.set_process(false)

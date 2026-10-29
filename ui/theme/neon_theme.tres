@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=36 format=3]
+[gd_resource type="Theme" load_steps=40 format=3]
 
 [ext_resource type="FontFile" uid="uid://44lt8o1swa0x" path="res://assets/fonts/Orbitron-Variable.ttf" id="1_orbitron"]
 [ext_resource type="FontFile" uid="uid://mnxte31sy64y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_mono"]
@@ -230,6 +230,66 @@ content_margin_top = 3.0
 content_margin_bottom = 3.0
 bg_color = Color(1, 1, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_boss_panel"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.039, 0.039, 0.071, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0, 0.667, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(1, 0, 0.667, 0.4)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_beat_ring"]
+bg_color = Color(0.08, 0.08, 0.1, 0.8)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(1, 1, 1, 0.2)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame_outline"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.961, 1, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0.961, 1, 0.3)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_zone_band"]
+content_margin_left = 24.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 4.0
+bg_color = Color(0.039, 0.039, 0.071, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0, 0.961, 1, 1)
+shadow_color = Color(0, 0.961, 1, 0.3)
+shadow_size = 8
+
 [sub_resource type="Image" id="Image_grabber"]
 data = {
 "data": PackedByteArray(0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 255, 0, 245, 255, 255, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 128, 0, 245, 255, 128, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0, 0, 245, 255, 0),
@@ -367,4 +427,98 @@ DimHeading/fonts/font = SubResource("FontVariation_orbitron_medium")
 ZoneCardLabel/base_type = &"Label"
 ZoneCardLabel/fonts/font = SubResource("FontVariation_orbitron_bold")
 HudCombo/base_type = &"Label"
+HudCombo/font_sizes/font_size = 32
 HudCombo/fonts/font = SubResource("FontVariation_orbitron_combo")
+HudCurrency/base_type = &"Label"
+HudCurrency/colors/font_color = Color(1, 1, 1, 1)
+HudCurrency/colors/font_shadow_color = Color(0, 0, 0, 0.8)
+HudCurrency/constants/shadow_offset_x = 1
+HudCurrency/constants/shadow_offset_y = 1
+HudCurrency/font_sizes/font_size = 22
+HudCurrencyCyan/base_type = &"HudCurrency"
+HudCurrencyCyan/colors/font_color = Color(0, 0.949, 1, 1)
+HudCurrencyMagenta/base_type = &"HudCurrency"
+HudCurrencyMagenta/colors/font_color = Color(1, 0, 0.667, 1)
+HudCurrencyWhite/base_type = &"HudCurrency"
+HudCurrencyWhite/colors/font_color = Color(1, 1, 1, 1)
+HudZoneTag/base_type = &"DimLabel"
+HudZoneTag/colors/font_shadow_color = Color(0, 0, 0, 0.8)
+HudZoneTag/constants/shadow_offset_x = 1
+HudZoneTag/constants/shadow_offset_y = 1
+HudCaption/base_type = &"HudScale"
+HudCaption/font_sizes/font_size = 18
+HudBossPanel/base_type = &"PanelContainer"
+HudBossPanel/styles/panel = SubResource("StyleBoxFlat_hud_boss_panel")
+HudBossName/base_type = &"HeadingLabel"
+HudBossName/colors/font_color = Color(1, 1, 1, 1)
+HudBossName/colors/font_shadow_color = Color(1, 0, 0.667, 0.85)
+HudBossName/constants/shadow_offset_x = 0
+HudBossName/constants/shadow_offset_y = 2
+HudBossName/font_sizes/font_size = 22
+HudBeatRing/base_type = &"Panel"
+HudBeatRing/styles/panel = SubResource("StyleBoxFlat_hud_beat_ring")
+HudWarning/base_type = &"Label"
+HudWarning/colors/font_color = Color(1, 0, 0.667, 1)
+HudWarning/colors/font_outline_color = Color(0.039, 0.039, 0.071, 1)
+HudWarning/constants/outline_size = 5
+HudWarning/font_sizes/font_size = 22
+EyebrowMagenta/base_type = &"EyebrowLabel"
+EyebrowMagenta/colors/font_color = Color(1, 0, 0.667, 1)
+EyebrowMagenta/colors/font_outline_color = Color(0, 0, 0, 1)
+EyebrowMagenta/constants/outline_size = 4
+EyebrowMagenta/font_sizes/font_size = 20
+ZoneCardBand/base_type = &"PanelContainer"
+ZoneCardBand/styles/panel = SubResource("StyleBoxFlat_zone_band")
+HeroTitle/base_type = &"TitleLabel"
+HeroTitle/colors/font_color = Color(1, 1, 1, 1)
+HeroTitle/colors/font_shadow_color = Color(0, 0.949, 1, 1)
+HeroTitle/constants/shadow_offset_x = 2
+HeroTitle/constants/shadow_offset_y = 2
+HeroTitle/font_sizes/font_size = 64
+HeroTitleHuge/base_type = &"HeroTitle"
+HeroTitleHuge/colors/font_shadow_color = Color(1, 0, 0.667, 0.9)
+HeroTitleHuge/constants/shadow_offset_x = 0
+HeroTitleHuge/constants/shadow_offset_y = 4
+HeroTitleHuge/font_sizes/font_size = 80
+HeroTitleMedium/base_type = &"HeroTitle"
+HeroTitleMedium/colors/font_shadow_color = Color(0, 0.961, 1, 0.8)
+HeroTitleMedium/constants/shadow_offset_x = 0
+HeroTitleMedium/constants/shadow_offset_y = 3
+HeroTitleMedium/font_sizes/font_size = 56
+HeroTitleSmall/base_type = &"HeroTitle"
+HeroTitleSmall/font_sizes/font_size = 48
+StatLine/base_type = &"Label"
+StatLine/colors/font_color = Color(0, 0.949, 1, 1)
+StatLine/font_sizes/font_size = 26
+StatLineMagenta/base_type = &"StatLine"
+StatLineMagenta/colors/font_color = Color(1, 0, 0.667, 1)
+StatLineWhite/base_type = &"StatLine"
+StatLineWhite/colors/font_color = Color(1, 1, 1, 1)
+StatLineKey/base_type = &"DimLabel"
+StatLineKey/font_sizes/font_size = 26
+RankLabel/base_type = &"HeadingLabel"
+RankLabel/colors/font_color = Color(1, 0, 0.667, 1)
+RankLabel/font_sizes/font_size = 40
+BodyLabel/base_type = &"Label"
+BodyLabel/colors/font_color = Color(0.78, 0.8, 0.88, 1)
+BodyLabel/font_sizes/font_size = 22
+AccentLabel/base_type = &"Label"
+AccentLabel/colors/font_color = Color(0, 0.949, 1, 1)
+AccentLabel/font_sizes/font_size = 22
+ShopCurrency/base_type = &"Label"
+ShopCurrency/colors/font_color = Color(0, 0.949, 1, 1)
+ShopCurrency/font_sizes/font_size = 24
+ShopHeading/base_type = &"HeadingLabel"
+ShopHeading/colors/font_color = Color(0, 0.961, 1, 1)
+ShopHeading/font_sizes/font_size = 28
+DescriptionName/base_type = &"DimLabel"
+DescriptionName/colors/font_color = Color(0, 0.961, 1, 1)
+DescriptionName/font_sizes/font_size = 22
+DescriptionText/base_type = &"DimLabel"
+DescriptionText/font_sizes/font_size = 22
+DimLabelSmall/base_type = &"DimLabel"
+DimLabelSmall/font_sizes/font_size = 16
+FrameOutline/base_type = &"Panel"
+FrameOutline/styles/panel = SubResource("StyleBoxFlat_frame_outline")
+ButtonLarge/base_type = &"Button"
+ButtonLarge/font_sizes/font_size = 30

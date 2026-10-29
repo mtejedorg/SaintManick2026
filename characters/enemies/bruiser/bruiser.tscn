@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://characters/enemies/bruiser/bruiser.gd" id="1_xxx"]
 [ext_resource type="Script" path="res://_core/components/health_component.gd" id="2_xxx"]
@@ -17,6 +17,38 @@ height = 2.2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bruiser"]
 albedo_color = Color(0, 0, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
+resource_name = "kitbash_gunmetal"
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edge_magenta"]
+resource_name = "kitbash_edge_magenta"
+shading_mode = 0
+albedo_color = Color(1, 0.1, 0.75, 1)
+emission_enabled = true
+emission = Color(1, 0, 0.666667, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad"]
+size = Vector3(0.144, 0.168, 0.036)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_edge"]
+size = Vector3(0.144, 0.007, 0.042)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_rim"]
+size = Vector3(0.144, 0.168, 0.005)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shield"]
+size = Vector3(0.36, 0.48, 0.016)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shield_bar_h"]
+size = Vector3(0.3776, 0.0088, 0.024)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shield_bar_v"]
+size = Vector3(0.0088, 0.48, 0.024)
 
 [node name="Bruiser" type="CharacterBody3D"]
 collision_layer = 4
@@ -57,3 +89,78 @@ visual_path = NodePath("../MeshInstance3D")
 attack_key = "attack_heavy"
 run_speed_scale = 0.7
 idle_speed_scale = 0.7
+
+[node name="ShoulderPadLeft" type="BoneAttachment3D" parent="MeshInstance3D/Body/Skeleton3D"]
+bone_name = "mixamorig_LeftShoulder"
+
+[node name="Slab" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShoulderPadLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.045)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad")
+surface_material_override/0 = SubResource("StandardMaterial3D_gunmetal")
+
+[node name="EdgeOuter" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShoulderPadLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.161, -0.045)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad_edge")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="EdgeTop" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShoulderPadLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.065)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad_rim")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="ShoulderPadRight" type="BoneAttachment3D" parent="MeshInstance3D/Body/Skeleton3D"]
+bone_name = "mixamorig_RightShoulder"
+
+[node name="Slab" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShoulderPadRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.045)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad")
+surface_material_override/0 = SubResource("StandardMaterial3D_gunmetal")
+
+[node name="EdgeOuter" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShoulderPadRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.161, -0.045)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad_edge")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="EdgeTop" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShoulderPadRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.065)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad_rim")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="ShieldSlab" type="BoneAttachment3D" parent="MeshInstance3D/Body/Skeleton3D"]
+bone_name = "mixamorig_LeftHand"
+
+[node name="Face" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShieldSlab"]
+transform = Transform3D(0.38488, -0.61256, 0.69039, -0.89139, -0.05269, 0.45017, -0.23938, -0.78867, -0.56631, 0.02085, 0.0329, -0.08905)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shield")
+surface_material_override/0 = SubResource("StandardMaterial3D_gunmetal")
+
+[node name="BorderTop" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShieldSlab"]
+transform = Transform3D(0.38488, -0.61256, 0.69039, -0.89139, -0.05269, 0.45017, -0.23938, -0.78867, -0.56631, -0.12616, 0.02025, -0.27833)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shield_bar_h")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="BorderBottom" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShieldSlab"]
+transform = Transform3D(0.38488, -0.61256, 0.69039, -0.89139, -0.05269, 0.45017, -0.23938, -0.78867, -0.56631, 0.16786, 0.04555, 0.10023)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shield_bar_h")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="BorderLeft" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShieldSlab"]
+transform = Transform3D(0.38488, -0.61256, 0.69039, -0.89139, -0.05269, 0.45017, -0.23938, -0.78867, -0.56631, -0.04843, 0.19335, -0.04596)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shield_bar_v")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="BorderRight" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/ShieldSlab"]
+transform = Transform3D(0.38488, -0.61256, 0.69039, -0.89139, -0.05269, 0.45017, -0.23938, -0.78867, -0.56631, 0.09013, -0.12755, -0.13214)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shield_bar_v")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")

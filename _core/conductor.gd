@@ -15,7 +15,9 @@ var layers: Dictionary = {
 var target_bpm: float = 128.0
 var bpm_ramp_rate: float = 20.0 # BPM change per second
 
-# IntensityController hook stub
+# IntensityController hook stub. Preloaded by path so this autoload parses before the editor
+# has registered the class_name.
+const IntensityControllerScript := preload("res://_core/intensity_controller.gd")
 var intensity_controller: Node = null
 ## The tempo the world rests at, captured from the exported `bpm` at startup (the Slice's
 ## ~128, not a canonical BPM). A new run returns here.
@@ -25,24 +27,23 @@ func _ready() -> void:
 	target_bpm = bpm
 	_resting_bpm = bpm
 	SignalBus.run_started.connect(_on_run_started)
-	var intensity_controller_script = load("res://_core/intensity_controller.gd")
-	intensity_controller = intensity_controller_script.new()
+	intensity_controller = IntensityControllerScript.new()
 	add_child(intensity_controller)
 
 func _process(delta: float) -> void:
 	# Smoothly ramp BPM towards target BPM
 	if bpm != target_bpm:
-		var step = bpm_ramp_rate * delta
-		if abs(bpm - target_bpm) <= step:
+		var step := bpm_ramp_rate * delta
+		if absf(bpm - target_bpm) <= step:
 			bpm = target_bpm
 		else:
-			bpm += sign(target_bpm - bpm) * step
+			bpm += signf(target_bpm - bpm) * step
 		SignalBus.tempo_changed.emit(bpm)
 
 	# Update all running meter layers
-	for layer_name in layers.keys():
-		var layer = layers[layer_name]
-		var beat_duration = 60.0 / bpm
+	for layer_name: String in layers.keys():
+		var layer: Dictionary = layers[layer_name]
+		var beat_duration := 60.0 / bpm
 		layer.time_accumulator += delta
 		
 		while layer.time_accumulator >= beat_duration:
@@ -50,7 +51,7 @@ func _process(delta: float) -> void:
 			layer.beat_index += 1
 			
 			# 1-based index (e.g. 1, 2, 3, 4) for musical meter
-			var beat_in_measure = ((layer.beat_index - 1) % layer.beats_per_measure) + 1
+			var beat_in_measure: int = ((int(layer.beat_index) - 1) % int(layer.beats_per_measure)) + 1
 			
 			SignalBus.beat.emit(layer_name, beat_in_measure)
 			
@@ -93,8 +94,8 @@ func unregister_layer(layer_name: String) -> void:
 func nearest_beat_index(layer_name: String = "primary") -> int:
 	if not layers.has(layer_name):
 		return -1
-	var layer = layers[layer_name]
-	var beat_duration = 60.0 / bpm
+	var layer: Dictionary = layers[layer_name]
+	var beat_duration := 60.0 / bpm
 	var past_half: bool = layer.time_accumulator > beat_duration * 0.5
 	return int(layer.beat_index) + (1 if past_half else 0)
 
@@ -104,7 +105,7 @@ func nearest_beat_index(layer_name: String = "primary") -> int:
 func seconds_to_nearest_beat(layer_name: String = "primary") -> float:
 	if not layers.has(layer_name):
 		return INF
-	var layer = layers[layer_name]
-	var beat_duration = 60.0 / bpm
-	var t = layer.time_accumulator
-	return min(t, beat_duration - t)
+	var layer: Dictionary = layers[layer_name]
+	var beat_duration := 60.0 / bpm
+	var t: float = layer.time_accumulator
+	return minf(t, beat_duration - t)

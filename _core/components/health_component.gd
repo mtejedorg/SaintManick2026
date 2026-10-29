@@ -41,9 +41,7 @@ func _process(delta: float) -> void:
 		shield_changed.emit(current_shield, max_shield)
 		if is_player:
 			SignalBus.player_shield_changed.emit(current_shield, max_shield)
-			var gm = get_node_or_null("/root/GameManager")
-			if gm:
-				gm.current_shield = current_shield
+			GameManager.current_shield = current_shield
 
 func take_damage(damage_info: DamageInfo) -> void:
 	if grace_invincible:
@@ -57,7 +55,7 @@ func take_damage(damage_info: DamageInfo) -> void:
 	# Reset shield regen timer
 	regen_timer = shield_regen_delay
 	
-	var dmg_amount = damage_info.amount
+	var dmg_amount: float = damage_info.amount
 	var shield_before := current_shield
 	
 	if damage_info.is_shield_breaker:
@@ -68,14 +66,14 @@ func take_damage(damage_info: DamageInfo) -> void:
 		# rather than the raw hit amount; any leftover that breaks through carries to
 		# HP scaled back down to the base amount, so HP damage tuning stays untouched
 		# by the shield multiplier.
-		var mult = damage_info.shield_damage_multiplier if damage_info.shield_damage_multiplier > 0.0 else 1.0
+		var mult: float = damage_info.shield_damage_multiplier if damage_info.shield_damage_multiplier > 0.0 else 1.0
 		if current_shield > 0.0:
-			var shield_dmg = dmg_amount * mult
+			var shield_dmg: float = dmg_amount * mult
 			if current_shield >= shield_dmg:
 				current_shield -= shield_dmg
 				dmg_amount = 0.0
 			else:
-				var leftover_shield_dmg = shield_dmg - current_shield
+				var leftover_shield_dmg: float = shield_dmg - current_shield
 				current_shield = 0.0
 				dmg_amount = leftover_shield_dmg / mult
 
@@ -93,19 +91,15 @@ func take_damage(damage_info: DamageInfo) -> void:
 	if is_player:
 		SignalBus.player_health_changed.emit(current_health, max_health)
 		SignalBus.player_shield_changed.emit(current_shield, max_shield)
-		var gm = get_node_or_null("/root/GameManager")
-		if gm:
-			gm.current_hp = current_health
-			gm.current_shield = current_shield
+		GameManager.current_hp = current_health
+		GameManager.current_shield = current_shield
 
 	if current_health <= 0.0:
 		died.emit()
 		if is_player:
 			SignalBus.player_died.emit()
-			var gm = get_node_or_null("/root/GameManager")
-			if gm:
-				gm.record_lethal_hit(damage_info) # I6: the Game Over "DESTROYED BY" line
-				# J13: deferred once -- a lethal Hitbox overlap lands here inside the physics
-				# flush (area_entered), and the respawn listeners flip monitoring/collision.
-				# K11: the 0.9 s death beat runs first, then respawn_or_game_over.
-				gm.call_deferred("begin_death_beat")
+			GameManager.record_lethal_hit(damage_info) # I6: the Game Over "DESTROYED BY" line
+			# J13: deferred once -- a lethal Hitbox overlap lands here inside the physics
+			# flush (area_entered), and the respawn listeners flip monitoring/collision.
+			# K11: the 0.9 s death beat runs first, then respawn_or_game_over.
+			GameManager.begin_death_beat.call_deferred()

@@ -1,6 +1,14 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/skyline_windows.png" id="1_windows"]
 
 [resource]
 shading_mode = 2
 albedo_color = Color(0.04, 0.04, 0.06, 1)
 roughness = 1.0
+emission_enabled = true
+emission_energy_multiplier = 1.5
+emission_texture = ExtResource("1_windows")
+uv1_scale = Vector3(0.020833, 0.010417, 0.020833)
+uv1_offset = Vector3(0, 0, 0)
+uv1_triplanar = true

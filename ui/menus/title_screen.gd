@@ -25,6 +25,8 @@ const PULSE_TIME := 0.15
 @onready var button_container: Control = $Root/ButtonContainer
 @onready var options_menu: Control = $Root/OptionsMenu
 @onready var demo_loadout: Control = $Root/DemoLoadout
+## XU3: the device-aware prompt footer; hidden while the options / loadout panel stands in for the column.
+@onready var prompt_footer: Control = $Root/PromptFooter
 
 var _pulse_tween: Tween
 
@@ -98,19 +100,23 @@ func _on_start_pressed() -> void:
 ## START DEMO: the loadout panel stands in for the button column until it closes.
 func _on_start_demo_pressed() -> void:
 	button_container.hide()
+	prompt_footer.hide()
 	demo_loadout.open()
 
 func _on_demo_loadout_closed() -> void:
 	button_container.show()
+	prompt_footer.show()
 	start_demo_button.grab_focus()
 
 ## L8: the options panel stands in for the button column until it closes.
 func _on_options_pressed() -> void:
 	button_container.hide()
+	prompt_footer.hide()
 	options_menu.open()
 
 func _on_options_closed() -> void:
 	button_container.show()
+	prompt_footer.show()
 	options_button.grab_focus()
 
 func _on_quit_pressed() -> void:

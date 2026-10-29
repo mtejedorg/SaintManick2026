@@ -8,9 +8,10 @@ var states: Dictionary = {}
 
 func _ready() -> void:
 	for child in get_children():
-		if child is State:
-			states[child.name.to_lower()] = child
-			child.transition_requested.connect(_on_transition_requested)
+		var state := child as State
+		if state:
+			states[state.name.to_lower()] = state
+			state.transition_requested.connect(_on_transition_requested)
 	
 	if initial_state:
 		initial_state.enter()

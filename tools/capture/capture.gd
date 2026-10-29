@@ -262,6 +262,18 @@ func _lineup() -> void:
 		camera.look_at(p, Vector3.UP)
 		await _frames(2)
 		_save("closeup_%s" % names[i])
+	# X1: Nick half hidden behind a pillar - the x-ray silhouette should still show him.
+	var pillar := MeshInstance3D.new()
+	var pillar_mesh := BoxMesh.new()
+	pillar_mesh.size = Vector3(1.0, 3.0, 0.4)
+	pillar.mesh = pillar_mesh
+	rig.add_child(pillar)
+	pillar.global_position = nick_pos + Vector3(0.0, 0.5, 1.6)
+	camera.global_position = nick_pos + Vector3(0.0, 1.0, 6.0)
+	camera.look_at(nick_pos + Vector3(0.0, 0.2, 0.0), Vector3.UP)
+	await _frames(3)
+	_save("xray_nick_behind_pillar")
+	pillar.queue_free()
 
 func _menu_shot(path: String, shot_name: String) -> void:
 	var inst: Node = (load(path) as PackedScene).instantiate()

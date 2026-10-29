@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/menus/demo_loadout.gd" id="1_loadout"]
 [ext_resource type="Theme" path="res://ui/theme/neon_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://ui/menus/prompt_footer.tscn" id="3_footer"]
 
 [node name="DemoLoadout" type="Control"]
 layout_mode = 3
@@ -50,8 +51,7 @@ text = "< RUN BOOSTER: NONE >"
 
 [node name="HintLabel" type="Label" parent="Panel/VBox"]
 layout_mode = 2
-theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"DimLabelSmall"
 text = "LEFT / RIGHT TO CHANGE"
 horizontal_alignment = 1
 
@@ -70,3 +70,6 @@ text = "START DEMO"
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "BACK"
+
+[node name="PromptFooter" parent="Panel/VBox" instance=ExtResource("3_footer")]
+layout_mode = 2

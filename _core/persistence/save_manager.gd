@@ -58,7 +58,7 @@ func load_profile() -> void:
 ## upgrade shipped (mirrors the spirit of _migrate_legacy_persistent_scrap — an existing
 ## save must not regress to fewer combos than a brand new one).
 func _grant_starter_combos() -> void:
-	var changed = false
+	var changed := false
 	for combo_id in STARTER_COMBOS:
 		if not profile.unlocked_combos.has(combo_id):
 			profile.unlocked_combos.append(combo_id)
@@ -77,19 +77,19 @@ func _migrate_legacy_persistent_scrap() -> void:
 	if not FileAccess.file_exists(save_path):
 		return
 
-	var file = FileAccess.open(save_path, FileAccess.READ)
+	var file := FileAccess.open(save_path, FileAccess.READ)
 	if not file:
 		return
-	var text = file.get_as_text()
+	var text := file.get_as_text()
 	file.close()
 
-	var regex = RegEx.new()
+	var regex := RegEx.new()
 	regex.compile("persistent_scrap\\s*=\\s*(\\d+)")
-	var result = regex.search(text)
+	var result := regex.search(text)
 	if not result:
 		return
 
-	var legacy_scrap = result.get_string(1).to_int()
+	var legacy_scrap := result.get_string(1).to_int()
 	if legacy_scrap <= 0:
 		return
 
@@ -168,7 +168,7 @@ func apply_fullscreen(on: bool) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
 func _capture_bus_baselines() -> void:
-	for bus in [BUS_MASTER, BUS_MUSIC, BUS_SFX]:
+	for bus: StringName in [BUS_MASTER, BUS_MUSIC, BUS_SFX]:
 		var idx := AudioServer.get_bus_index(bus)
 		if idx >= 0 and not _bus_base_db.has(bus):
 			_bus_base_db[bus] = AudioServer.get_bus_volume_db(idx)

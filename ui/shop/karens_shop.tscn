@@ -3,20 +3,7 @@
 [ext_resource type="Script" path="res://ui/shop/karens_shop.gd" id="1_xxx"]
 [ext_resource type="Theme" path="res://ui/theme/neon_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/vcr/vcr_overlay.tscn" id="3_vcr"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0.961, 1, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0.961, 1, 0.3)
-shadow_size = 12
+[ext_resource type="PackedScene" path="res://ui/menus/prompt_footer.tscn" id="4_footer"]
 
 [node name="KarensShop" type="Control"]
 layout_mode = 3
@@ -49,7 +36,7 @@ offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+theme_type_variation = &"FrameOutline"
 
 [node name="Margin" type="MarginContainer" parent="Background"]
 layout_mode = 1
@@ -69,19 +56,13 @@ theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="Background/Margin/VBox"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0.949, 1, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 48
+theme_type_variation = &"HeroTitleSmall"
 text = "KAREN'S SHOP"
 horizontal_alignment = 1
 
 [node name="CurrencyLabel" type="Label" parent="Background/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.949, 1, 1)
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"ShopCurrency"
 text = "SCRAP 0   CELLS 0   CORES 0"
 horizontal_alignment = 1
 
@@ -100,9 +81,7 @@ theme_override_constants/separation = 10
 
 [node name="CumulativeHeader" type="Label" parent="Background/Margin/VBox/HBox/CumulativeColumn"]
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-theme_override_colors/font_color = Color(0, 0.961, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"ShopHeading"
 text = "UPGRADES"
 
 [node name="CumulativeList" type="VBoxContainer" parent="Background/Margin/VBox/HBox/CumulativeColumn"]
@@ -116,36 +95,35 @@ theme_override_constants/separation = 10
 
 [node name="ComboHeader" type="Label" parent="Background/Margin/VBox/HBox/ComboColumn"]
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-theme_override_colors/font_color = Color(0, 0.961, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"ShopHeading"
 text = "COMBO SKILL TREE"
 
 [node name="ComboList" type="VBoxContainer" parent="Background/Margin/VBox/HBox/ComboColumn"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="DescriptionRow" type="HBoxContainer" parent="Background/Margin/VBox"]
-custom_minimum_size = Vector2(0, 30)
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="DescriptionName" type="Label" parent="Background/Margin/VBox/DescriptionRow"]
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-theme_override_colors/font_color = Color(0, 0.961, 1, 1)
-text = ""
-
-[node name="DescriptionLabel" type="Label" parent="Background/Margin/VBox/DescriptionRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"DimLabel"
-text = ""
-text_overrun_behavior = 3
-
-[node name="DescriptionSpacer" type="Control" parent="Background/Margin/VBox"]
+[node name="DescriptionPanel" type="PanelContainer" parent="Background/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="DescriptionRow" type="HBoxContainer" parent="Background/Margin/VBox/DescriptionPanel"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="DescriptionName" type="Label" parent="Background/Margin/VBox/DescriptionPanel/DescriptionRow"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"DescriptionName"
+text = ""
+
+[node name="DescriptionLabel" type="Label" parent="Background/Margin/VBox/DescriptionPanel/DescriptionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"DescriptionText"
+text = ""
+autowrap_mode = 3
 
 [node name="HSep2" type="HSeparator" parent="Background/Margin/VBox"]
 custom_minimum_size = Vector2(0, 10)
@@ -159,12 +137,15 @@ text = "RUN BOOSTER 1/1: NONE  (press to change)"
 [node name="StartRunButton" type="Button" parent="Background/Margin/VBox"]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"ButtonLarge"
 text = "START RUN"
 
 [node name="BackButton" type="Button" parent="Background/Margin/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "BACK TO TITLE"
+
+[node name="PromptFooter" parent="Background/Margin/VBox" instance=ExtResource("4_footer")]
+layout_mode = 2
 
 [node name="VcrOverlay" parent="." instance=ExtResource("3_vcr")]

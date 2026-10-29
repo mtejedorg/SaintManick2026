@@ -25,7 +25,8 @@ func _on_area_entered(area: Area3D) -> void:
 	if not is_active:
 		return
 		
-	if area is Hurtbox3D:
+	var hurtbox := area as Hurtbox3D
+	if hurtbox:
 		if not damage_info.source:
-			damage_info.source = owner
-		area.receive_hit(damage_info)
+			damage_info.source = owner as Node3D
+		hurtbox.receive_hit(damage_info)

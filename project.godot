@@ -34,6 +34,16 @@ SiteCapture="*res://_core/dev/site_capture.gd"
 
 default_bus_layout="res://default_bus_layout.tres"
 
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/unsafe_method_access=1
+gdscript/warnings/directory_rules={
+"res://": 0,
+"res://_core": 1
+}
+
 [display]
 
 window/size/viewport_width=1920

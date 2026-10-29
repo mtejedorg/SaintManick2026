@@ -53,7 +53,7 @@ func _setup() -> Dictionary:
 	runner.health_component.current_health = 10000.0
 
 	_arena = {"player": player, "runner": runner, "floor": floor_body}
-	SignalBus.hit_landed.connect(func(_pos: Vector3, _type: String):
+	SignalBus.hit_landed.connect(func(_pos: Vector3, _type: String, _normal: Vector3 = Vector3.ZERO):
 		_hits += 1
 		if is_instance_valid(runner) and is_instance_valid(player):
 			_gaps.append(runner.global_position.x - player.global_position.x))

@@ -7,7 +7,7 @@ extends "res://tests/framework/test_case.gd"
 
 var _hits: int = 0
 
-func _on_hit_landed(_pos: Vector3, _type: String) -> void:
+func _on_hit_landed(_pos: Vector3, _type: String, _normal: Vector3 = Vector3.ZERO) -> void:
 	_hits += 1
 
 ## Builds floor + player (facing right) + runner 1.6 m ahead. The runner is frozen in place

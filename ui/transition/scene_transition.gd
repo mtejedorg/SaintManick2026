@@ -33,14 +33,15 @@ static func is_busy() -> bool:
 static func go(tree: SceneTree, path: String) -> void:
 	if tree == null or path == "":
 		return
+	# XU4: checked before the instant branch so the guard is the same under --headless.
+	if _busy:
+		return
 	if is_instant(tree):
 		var packed := ResourceLoader.load(path) as PackedScene
 		if packed:
 			tree.change_scene_to_packed(packed)
 		else:
 			tree.change_scene_to_file(path)
-		return
-	if _busy:
 		return
 	_busy = true
 	var cover_layer: CanvasLayer = (load(SELF_PATH) as GDScript).new()

@@ -200,9 +200,7 @@ func _on_died() -> void:
 ## U2: the floor footprint of the attack (vfx/telegraph_zone.gd): shown for the telegraph beat
 ## (fading in across one beat), hidden when the hitbox arms, on a stun and on death.
 func _show_telegraph_zone() -> void:
-	if telegraph_zone:
-		telegraph_zone.show_telegraph(60.0 / maxf(Conductor.bpm, 1.0))
+	TelegraphZoneScript.show_for_beat(telegraph_zone)
 
 func _hide_telegraph_zone() -> void:
-	if telegraph_zone:
-		telegraph_zone.hide_telegraph()
+	TelegraphZoneScript.hide_zone(telegraph_zone)

@@ -13,7 +13,8 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if OS.has_feature("release"):
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F12:
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.keycode == KEY_F12:
 		var image := get_viewport().get_texture().get_image()
 		if image == null:
 			return

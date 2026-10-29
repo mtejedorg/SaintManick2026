@@ -354,7 +354,8 @@ func test_q5_zone_tag_after_zone_entered() -> void:
 	SignalBus.zone_entered.emit(zone_3)
 	assert_true(hud.zone_tag.visible)
 	assert_eq(hud.zone_tag.text, "SECTOR 03 / 10 · ADRENALINE", "Sector of ten plus the run booster")
-	assert_eq(String(hud.zone_tag.theme_type_variation), "DimLabel")
+	assert_eq(String(hud.zone_tag.theme_type_variation), "HudZoneTag", "XU1: the tag is a DimLabel variation carrying the shadow")
+	assert_eq(String(ThemeDB.get_project_theme().get_type_variation_base(&"HudZoneTag")), "DimLabel")
 	assert_eq(hud.zone_tag.get_parent(), hud.cores_label.get_parent(), "...in the top-left column")
 	assert_gt(hud.zone_tag.get_index(), hud.cores_label.get_index(), "...under CORES")
 	p.equipped_run_boosters = [] as Array[String]
@@ -459,8 +460,7 @@ func test_q6_one_shot_hints_fire_once() -> void:
 	assert_eq(got.size(), 2, "The chain hint fires once, not once per run")
 	assert_eq(got[1], "CHAIN J J J = TRI-CUT")
 	assert_eq(SaveManager.profile.seen_hints, prompts.HINT_SHIELD | prompts.HINT_CHAIN, "Both bits saved")
-	if SignalBus.has_signal("enemy_telegraphed"):
-		assert_true(SignalBus.is_connected("enemy_telegraphed", prompts._on_enemy_telegraphed), "The telegraph hint listens when the signal exists")
+	assert_true(SignalBus.enemy_telegraphed.is_connected(prompts._on_enemy_telegraphed), "The telegraph hint listens to enemy_telegraphed")
 	prompts._on_enemy_telegraphed()
 	prompts._on_enemy_telegraphed()
 	assert_eq(got.size(), 3, "The telegraph hint fires once")

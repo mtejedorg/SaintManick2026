@@ -34,7 +34,7 @@ func test_spark_and_death_bursts_are_hdr_and_the_death_is_magenta() -> void:
 	var death: GPUParticles3D = (load("res://vfx/enemy_death.tscn") as PackedScene).instantiate()
 	var spark_mat := spark.draw_pass_1.surface_get_material(0) as StandardMaterial3D
 	assert_gt(spark_mat.albedo_color.r, 1.0, "Spark albedo is over-bright (blooms past glow_hdr_threshold)")
-	assert_eq(spark.amount, 24)
+	assert_eq(spark.amount, 18, "X5: 24 -> 18 sparks (the flash and ring carry the rest of the impact)")
 	assert_almost_eq(spark.lifetime, 0.25, 0.0001)
 	assert_true((spark.process_material as ParticleProcessMaterial).particle_flag_align_y, "Sparks streak along their velocity")
 	var ramp := ((death.process_material as ParticleProcessMaterial).color_ramp as GradientTexture1D).gradient

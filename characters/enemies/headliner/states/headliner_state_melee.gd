@@ -3,6 +3,9 @@ extends HeadlinerState
 const BodyFacing = preload("res://characters/shared/body_facing.gd")
 
 func enter() -> void:
+	# X2: the strike snap that releases the telegraph's wind-up.
+	if boss.character_visual:
+		boss.character_visual.play_strike_snap()
 	if boss.hitbox:
 		boss.hitbox.damage_info.amount = boss.stats.damage
 		boss.hitbox.damage_info.knockback = boss.stats.knockback

@@ -8,15 +8,17 @@ extends Control
 ## arrives while it is on screen — a respawn teleports Nick into the re-armed checkpoint
 ## trigger 1-2 frames after the life-lost banner. A zone already announced is dropped; a new
 ## zone is queued and plays as soon as the priority card has finished.
-## Q5: an optional eyebrow line rides above the card (the boss card's "LIVE ON AIR"); every
-## card without one hides it.
+## Q5: an optional eyebrow line (the boss card's "LIVE ON AIR"); every card without one hides it.
+## XU2: the card is a centred band (capped at 1100 px, 92 px tall, 14 % down the screen) holding
+## the eyebrow (20 px) over the title (36 px); only the full-width host Control slides.
 
 const SLIDE_IN_TIME  := 0.4
 const HOLD_TIME      := 2.0
 const SLIDE_OUT_TIME := 0.4
 
-@onready var label: Label = $Label
-@onready var eyebrow_label: Label = $Eyebrow
+@onready var band: PanelContainer = $Band
+@onready var label: Label = $Band/Stack/Label
+@onready var eyebrow_label: Label = $Band/Stack/Eyebrow
 
 var _tween: Tween
 ## True while a priority card is on screen (cleared when its slide-out finishes). Tied to
@@ -49,7 +51,7 @@ func _on_banner_requested(text: String, hold: float) -> void:
 
 ## Plays the banner with arbitrary text. `hold` is the seconds the card rests on screen
 ## between the slide-in and the slide-out. A `priority` card holds off zone_entered cards
-## until it has finished (see the header). `eyebrow` is the small line above the card.
+## until it has finished (see the header). `eyebrow` is the small line above the title, inside the band.
 func show_text(text: String, hold: float = HOLD_TIME, priority: bool = false, eyebrow: String = "") -> void:
 	label.text = text
 	eyebrow_label.text = eyebrow

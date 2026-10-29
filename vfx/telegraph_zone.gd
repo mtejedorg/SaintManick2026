@@ -75,6 +75,16 @@ func configure(size: Vector2, color: Color) -> void:
 	if _material:
 		_set_alpha(ALPHA_START)
 
+## X6: the one place the enemies' telegraph tell is shown/hidden (Runner, Bruiser, Enforcer and
+## Headliner used to carry a copy each). Null-safe; the beat is the world's current tempo.
+static func show_for_beat(zone: Node) -> void:
+	if zone != null and is_instance_valid(zone):
+		zone.show_telegraph(60.0 / maxf(Conductor.bpm, 1.0))
+
+static func hide_zone(zone: Node) -> void:
+	if zone != null and is_instance_valid(zone):
+		zone.hide_telegraph()
+
 ## Shows the zone and fades it in over `seconds` (one beat).
 func show_telegraph(seconds: float) -> void:
 	_kill_tween()

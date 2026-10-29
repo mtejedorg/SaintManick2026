@@ -147,6 +147,7 @@ func _on_beat(layer: String, beat_index: int) -> void:
 			laser_beam.scale = FIRE_BEAM_SCALE
 			laser_material.albedo_color = _beam_color(1.0)
 			laser_hitbox.is_active = true
+			character_visual.play_recoil() # X2: the shot kicks the drone back
 		2:
 			_end_cycle()
 

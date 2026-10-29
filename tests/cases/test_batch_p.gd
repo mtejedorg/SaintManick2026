@@ -71,6 +71,8 @@ func test_p3_p5_the_runtime_environment_reflects_and_takes_ambient_from_the_sky(
 func test_p4_skyline_towers_are_dark_silhouettes_under_a_lit_horizon() -> void:
 	var slice := _slice()
 	var dark := load("res://assets/materials/skyline_dark.tres") as StandardMaterial3D
+	# X4: three window-pattern variants of the same dark material (the offset differs per tower).
+	var variants := [dark, load("res://assets/materials/skyline_dark_b.tres"), load("res://assets/materials/skyline_dark_c.tres")]
 	var env := (slice.get_node("WorldEnvironment") as WorldEnvironment).environment
 	var sky := env.sky.sky_material as ProceduralSkyMaterial
 	assert_almost_eq(sky.sky_energy_multiplier, 1.0, 0.0001, "Sky energy 0.25 -> 1.0")
@@ -80,7 +82,7 @@ func test_p4_skyline_towers_are_dark_silhouettes_under_a_lit_horizon() -> void:
 			if String(n.name).contains("Strip"):
 				continue
 			towers += 1
-			assert_eq((n as CSGBox3D).material, dark, "%s/%s uses skyline_dark" % [group, n.name])
+			assert_true(variants.has((n as CSGBox3D).material), "%s/%s uses a skyline_dark variant" % [group, n.name])
 	assert_eq(towers, 11, "Eleven tower bodies (V1 added Skyline_Z7_9/Tower5 behind Zone 8)")
 	for zone in range(1, 11):
 		var horizon: Color = Atmo.get_atmosphere(zone)["sky_horizon"]
@@ -228,7 +230,7 @@ func test_p7_a_shield_absorbed_hit_emits_hit_blocked_not_hit_landed() -> void:
 	add_child(player)
 	var hurtbox: Hurtbox3D = b.get_node("Hurtbox3D")
 	var got := {"landed": 0, "blocked": 0, "player_landed": 0}
-	SignalBus.hit_landed.connect(func(_p, _t): got.landed += 1)
+	SignalBus.hit_landed.connect(func(_p, _t, _n = Vector3.ZERO): got.landed += 1)
 	SignalBus.hit_blocked.connect(func(_p): got.blocked += 1)
 	SignalBus.player_hit_landed.connect(func(_i): got.player_landed += 1)
 	var info := _hit(12.0)

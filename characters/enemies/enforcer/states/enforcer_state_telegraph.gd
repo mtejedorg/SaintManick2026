@@ -6,6 +6,8 @@ func enter() -> void:
 		enforcer.shield_bubble.visible = false
 	enforcer.character_visual.flash_telegraph()
 	enforcer.character_visual.lean_forward(EnforcerEnemy.TELEGRAPH_LEAN_DEGREES, 60.0 / maxf(Conductor.bpm, 1.0))
+	# X2: the static body winds up (squash + lift) for the beat; the attack state snaps it tall.
+	enforcer.character_visual.play_anticipation(60.0 / maxf(Conductor.bpm, 1.0))
 	enforcer.velocity.x = 0
 	enforcer.velocity.z = 0
 	# U2: where the 3-hit burst will land, until the hitbox arms (the next state).

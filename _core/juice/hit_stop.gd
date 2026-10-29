@@ -30,9 +30,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if hit_stop_timer > 0.0:
-		var current_scale = Engine.time_scale
+		var current_scale := Engine.time_scale
 		if current_scale > 0.0:
-			var real_delta = delta / current_scale
+			var real_delta := delta / current_scale
 			hit_stop_timer -= real_delta
 			if hit_stop_timer <= 0.0:
 				Engine.time_scale = 1.0

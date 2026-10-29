@@ -17,3 +17,15 @@ enum Effect {
 @export var description: String = ""
 @export var effect: Effect = Effect.SHIELD_MULT
 @export var value: float = 1.0
+
+## XC4: what is wrong with this booster, one line per problem ([] = valid). A booster needs a
+## non-empty id (find_run_booster keys on it) and a value above 0 (every effect multiplies by
+## it, so 0 or less would zero the run's shield / speed / scrap). GameManager checks the whole
+## catalog at boot.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if id == "":
+		problems.append("RunBooster '%s': id is empty" % display_name)
+	if value <= 0.0:
+		problems.append("RunBooster '%s': value %s must be > 0" % [id, value])
+	return problems

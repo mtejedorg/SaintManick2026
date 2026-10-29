@@ -22,6 +22,8 @@ enum AttackStep { IDLE, TELEGRAPH, ACTIVE, RECOVERY }
 ## editor scan.
 @onready var animator = get_node_or_null("EnemyAnimator")
 var combat_comp: Node = null
+## X3: the shield slab riding mixamorig_LeftHand (bruiser.tscn); shown only while shield > 0.
+@onready var shield_slab: Node3D = get_node_or_null("MeshInstance3D/Body/Skeleton3D/ShieldSlab") as Node3D
 ## U2: the attack footprint on the floor (null until _ready).
 const TelegraphZoneScript := preload("res://vfx/telegraph_zone.gd")
 var telegraph_zone: Node3D = null
@@ -214,6 +216,9 @@ func resting_rim_color() -> Color:
 ## Regeneration re-arms it (the rim goes magenta-white again on the first regen tick).
 func _on_shield_changed(new_shield: float, _max_shield: float) -> void:
 	var up := new_shield > 0.0
+	# X3: the kit-bashed shield slab on the left hand exists only while the shield holds.
+	if shield_slab:
+		shield_slab.visible = up
 	if up == _shield_rim_shown:
 		return
 	_shield_rim_shown = up
@@ -266,9 +271,7 @@ func _on_died() -> void:
 ## U2: the floor footprint of the attack (vfx/telegraph_zone.gd): shown for the telegraph beat
 ## (fading in across one beat), hidden when the hitbox arms, on a stun and on death.
 func _show_telegraph_zone() -> void:
-	if telegraph_zone:
-		telegraph_zone.show_telegraph(60.0 / maxf(Conductor.bpm, 1.0))
+	TelegraphZoneScript.show_for_beat(telegraph_zone)
 
 func _hide_telegraph_zone() -> void:
-	if telegraph_zone:
-		telegraph_zone.hide_telegraph()
+	TelegraphZoneScript.hide_zone(telegraph_zone)

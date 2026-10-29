@@ -29,19 +29,19 @@ var _in_hit_flight: bool = false
 var is_dying: bool = false
 
 func _ready() -> void:
-	var enemy = get_parent()
+	var enemy: Node = get_parent()
 	if enemy:
-		var hurtbox = enemy.get_node_or_null("Hurtbox3D")
+		var hurtbox := enemy.get_node_or_null("Hurtbox3D") as Hurtbox3D
 		if not hurtbox:
 			for child in enemy.get_children():
 				if child is Hurtbox3D:
-					hurtbox = child
+					hurtbox = child as Hurtbox3D
 					break
 		if hurtbox:
 			hurtbox.hit_received.connect(_on_hit_received)
 
 func _physics_process(delta: float) -> void:
-	var enemy = get_parent() as CharacterBody3D
+	var enemy := get_parent() as CharacterBody3D
 	if not enemy:
 		return
 		
@@ -64,11 +64,13 @@ func _physics_process(delta: float) -> void:
 		enemy.velocity.z = horizontal.y
 
 func _on_hit_received(damage_info: DamageInfo) -> void:
-	var enemy = get_parent() as CharacterBody3D
+	var enemy := get_parent() as CharacterBody3D
 	if not enemy or is_dying:
 		return
 
-	if enemy.health_component and enemy.health_component.is_invincible:
+	# Enemies are duck-typed (every grunt/boss exposes health_component); read it through get().
+	var health := enemy.get("health_component") as HealthComponent
+	if health and health.is_invincible:
 		return
 
 	# Boss-style state shields (Enforcer/Headliner `is_shield_active`) absorb the hit
@@ -77,7 +79,7 @@ func _on_hit_received(damage_info: DamageInfo) -> void:
 	if enemy.get("is_shield_active") == true and not (damage_info.is_guard_breaking or damage_info.is_shield_breaker):
 		return
 		
-	var has_shield = enemy.get("health_component") and enemy.health_component.current_shield > 0.0
+	var has_shield: bool = health != null and health.current_shield > 0.0
 	if has_shield and not damage_info.is_guard_breaking:
 		_flash_hit(enemy)
 		return
@@ -89,7 +91,7 @@ func _on_hit_received(damage_info: DamageInfo) -> void:
 		return
 
 	# Calculate knockback direction
-	var knockback_dir = Vector3.ZERO
+	var knockback_dir := Vector3.ZERO
 	if damage_info.source:
 		knockback_dir = (enemy.global_position - damage_info.source.global_position).normalized()
 		knockback_dir.y = 0
@@ -125,13 +127,11 @@ func is_stunned() -> bool:
 	return stun_timer > 0.0
 
 func _flash_hit(enemy: Node) -> void:
-	var visual = enemy.get("character_visual")
+	var visual := enemy.get("character_visual") as CharacterVisual
 	if visual == null or not is_instance_valid(visual):
 		return
-	if visual.has_method("flash_rim"):
-		visual.flash_rim(Color.WHITE, HIT_FLASH_STRENGTH, HIT_FLASH_SECONDS)
-	if visual.has_method("beat_pulse"):
-		visual.beat_pulse(HIT_PULSE_AMOUNT, HIT_PULSE_SECONDS)
+	visual.flash_rim(Color.WHITE, HIT_FLASH_STRENGTH, HIT_FLASH_SECONDS)
+	visual.beat_pulse(HIT_PULSE_AMOUNT, HIT_PULSE_SECONDS)
 
 ## F3: shared enemy death. Disarms every Area3D on the enemy (hitboxes off, hurtboxes no
 ## longer targetable, AoE group left), stops its AI (physics + Conductor beat handlers),
@@ -151,7 +151,7 @@ func play_death_and_free(visual: CharacterVisual) -> void:
 	for child in enemy.get_children():
 		if child is Area3D:
 			if child is Hitbox3D:
-				child.is_active = false
+				(child as Hitbox3D).is_active = false
 			child.set_deferred("monitoring", false)
 			child.set_deferred("monitorable", false)
 			if child.is_in_group("enemy_hurtbox"):
@@ -169,7 +169,7 @@ func play_death_and_free(visual: CharacterVisual) -> void:
 ## Drops every Conductor beat/downbeat handler owned by the enemy or one of its children, so
 ## a dying enemy never telegraphs or re-arms a hitbox during its death tween.
 func _disconnect_beats(enemy: Node) -> void:
-	for sig in ["beat", "downbeat"]:
+	for sig: String in ["beat", "downbeat"]:
 		for conn in SignalBus.get_signal_connection_list(sig):
 			var callable: Callable = conn["callable"]
 			var target := callable.get_object() as Node

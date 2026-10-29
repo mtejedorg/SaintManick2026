@@ -92,6 +92,5 @@ theme_type_variation = &"HudSegmentEmpty"
 [node name="Caption" type="Label" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudScale"
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"HudCaption"
 text = "BASS DROP"

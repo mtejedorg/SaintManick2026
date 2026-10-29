@@ -31,6 +31,10 @@ enum Faction { PLAYER, ENEMY }
 ## geometry from the per-instance rim overlay (material_overlay draws every surface), so
 ## stray surfaces (Enforcer_Hammer.glb's 280-tri "Wire" surface 1) are dropped instead.
 @export var stripped_surfaces: PackedInt32Array = PackedInt32Array()
+## X1: add the x-ray silhouette (assets/shaders/neon_rim_xray.gdshader) as the rim overlay's
+## next_pass: a faint cyan outline drawn with the depth test off, so the player stays readable
+## behind scenery. Player only (true in nick_visual.tscn); enemies keep a plain rim.
+@export var xray_when_occluded: bool = false
 
 const PLAYER_RIM_COLOR := Color(0.0, 0.960784, 1.0, 1.0)     # #00F5FF cyan
 const ENEMY_RIM_COLOR := Color(1.0, 0.0, 0.666667, 1.0)      # #FF00AA magenta
@@ -51,6 +55,21 @@ const DARK_BASE_TINT_WEIGHT := 0.18
 const DARK_BASE_ROUGHNESS := 0.55
 
 const RIM_MATERIAL := preload("res://assets/shaders/neon_rim_material.tres")
+const XRAY_SHADER := preload("res://assets/shaders/neon_rim_xray.gdshader")
+
+## X2: procedural anticipation for the static (un-animated) bodies. Squash Y / bulge X,Z over
+## the first ANTICIPATION_SHARE of the beat, lift the pivot, then snap tall on the strike.
+const ANTICIPATION_SQUASH_Y := 0.94
+const ANTICIPATION_BULGE_XZ := 1.04
+const ANTICIPATION_SHARE := 0.7
+const ANTICIPATION_LIFT := 0.15
+const STRIKE_SNAP_Y := 1.06
+const STRIKE_SNAP_SECONDS := 0.08
+const STRIKE_SETTLE_SECONDS := 0.14
+const RECOIL_SECONDS := 0.08
+## The anticipation lets itself go after this many beats if no strike snap ever arrives
+## (stun, death, cancelled telegraph).
+const ANTICIPATION_TIMEOUT_BEATS := 1.6
 
 var skinned_meshes: Array[MeshInstance3D] = []
 ## Generated meshes exported without a normal array (headliner_brutalizer_raw.glb) make the
@@ -74,6 +93,10 @@ var _pivot_base_rotation: Vector3 = Vector3.ZERO
 var _pulse_tween: Tween = null
 var _lean_tween: Tween = null
 var _hover_tween: Tween = null
+var _pivot_base_position: Vector3 = Vector3.ZERO
+var _anticipation_tween: Tween = null
+var _anticipating: bool = false
+var _xray_material: ShaderMaterial = null
 
 func _ready() -> void:
 	skinned_meshes.clear()
@@ -85,6 +108,7 @@ func _ready() -> void:
 	if pivot:
 		_pivot_base_scale = pivot.scale
 		_pivot_base_rotation = pivot.rotation
+		_pivot_base_position = pivot.position
 		if hover_amplitude > 0.0 and hover_hz > 0.0:
 			_start_hover()
 
@@ -102,6 +126,11 @@ func _ready() -> void:
 	_rim_material_instance = RIM_MATERIAL.duplicate() as ShaderMaterial
 	_rim_material_instance.set_shader_parameter("rim_color", _base_rim_color)
 	_rim_material_instance.set_shader_parameter("rim_strength", _base_rim_strength)
+	if xray_when_occluded:
+		_xray_material = ShaderMaterial.new()
+		_xray_material.shader = XRAY_SHADER
+		_xray_material.set_shader_parameter("xray_color", PLAYER_RIM_COLOR)
+		_rim_material_instance.next_pass = _xray_material
 	for sm in skinned_meshes:
 		sm.material_overlay = _rim_material_instance
 
@@ -240,9 +269,8 @@ const TELEGRAPH_HOLD_FRACTION := 0.9
 ## R2: also announces the tell globally (SignalBus.enemy_telegraphed) for audio/HUD cues.
 func flash_telegraph() -> void:
 	flash_rim(TELEGRAPH_RIM_COLOR, TELEGRAPH_RIM_STRENGTH, 60.0 / maxf(Conductor.bpm, 1.0), TELEGRAPH_HOLD_FRACTION)
-	if SignalBus.has_signal("enemy_telegraphed"):
-		var enemy: Node3D = owner as Node3D if owner is Node3D else get_parent() as Node3D
-		SignalBus.emit_signal("enemy_telegraphed", enemy)
+	var enemy: Node3D = owner as Node3D if owner is Node3D else get_parent() as Node3D
+	SignalBus.enemy_telegraphed.emit(enemy)
 
 ## The authored resting rim: the rim_color export, or the faction colour when unset.
 func get_default_rim_color() -> Color:
@@ -261,6 +289,8 @@ func _start_hover() -> void:
 func beat_pulse(amount: float, seconds: float) -> void:
 	if pivot == null or not is_inside_tree():
 		return
+	if _anticipating:
+		return # the wind-up owns the pivot scale until the strike snap
 	if _pulse_tween and _pulse_tween.is_valid():
 		_pulse_tween.kill()
 	pivot.scale = _pivot_base_scale
@@ -282,6 +312,94 @@ func lean_forward(degrees: float, seconds: float) -> void:
 	_lean_tween.tween_interval(seconds * 0.5)
 	_lean_tween.tween_property(pivot, "rotation:x", _pivot_base_rotation.x, seconds * 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
+## X1: true when this visual carries the x-ray silhouette pass.
+func has_xray_pass() -> bool:
+	return _xray_material != null and _rim_material_instance != null and _rim_material_instance.next_pass == _xray_material
+
+## X2: the Mixamo-rigged enemies (Runner, Bruiser) have real clips; only the static meshes
+## (Enforcer, Headliner, Sniper) get the procedural body language below.
+func has_enemy_animator() -> bool:
+	var host: Node = owner if owner else get_parent()
+	return host != null and host.has_node("EnemyAnimator")
+
+## True while a wind-up is held (between play_anticipation and the strike snap / timeout).
+func is_anticipating() -> bool:
+	return _anticipating
+
+## X2: the wind-up. Over the first 70 % of `beat_seconds` the pivot squashes to Y 0.94 and
+## bulges to X/Z 1.04 while lifting 0.15 m, then HOLDS until play_strike_snap() (called by the
+## attack state) -- or lets go on its own after ANTICIPATION_TIMEOUT_BEATS. Returns null (no-op)
+## on an animated body or one without a Pivot.
+func play_anticipation(beat_seconds: float) -> Tween:
+	if pivot == null or not is_inside_tree() or has_enemy_animator():
+		return null
+	_kill_anticipation()
+	if _pulse_tween and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	pivot.scale = _pivot_base_scale
+	var beat := maxf(beat_seconds, 0.05)
+	var wind := beat * ANTICIPATION_SHARE
+	var crouch := _pivot_base_scale * Vector3(ANTICIPATION_BULGE_XZ, ANTICIPATION_SQUASH_Y, ANTICIPATION_BULGE_XZ)
+	_anticipating = true
+	_anticipation_tween = create_tween()
+	_anticipation_tween.set_parallel(true)
+	_anticipation_tween.tween_property(pivot, "scale", crouch, wind).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if hover_amplitude <= 0.0: # a hovering body already owns pivot.position:y
+		_anticipation_tween.tween_property(pivot, "position:y", _pivot_base_position.y + ANTICIPATION_LIFT, wind).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_anticipation_tween.chain().tween_interval(beat * (ANTICIPATION_TIMEOUT_BEATS - ANTICIPATION_SHARE))
+	_anticipation_tween.chain().tween_callback(_release_anticipation)
+	return _anticipation_tween
+
+## X2: the strike. Snap to Y 1.06 for 0.08 s (pivot back on the ground) and ease back to rest.
+## Works without a prior play_anticipation. Same skip rule as above.
+func play_strike_snap() -> Tween:
+	if pivot == null or not is_inside_tree() or has_enemy_animator():
+		return null
+	_kill_anticipation()
+	if _pulse_tween and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	var tall := _pivot_base_scale * Vector3(1.0, STRIKE_SNAP_Y, 1.0)
+	_anticipation_tween = create_tween()
+	_anticipation_tween.set_parallel(true)
+	_anticipation_tween.tween_property(pivot, "scale", tall, STRIKE_SNAP_SECONDS)
+	if hover_amplitude <= 0.0:
+		_anticipation_tween.tween_property(pivot, "position:y", _pivot_base_position.y, STRIKE_SNAP_SECONDS)
+	_anticipation_tween.chain().tween_property(pivot, "scale", _pivot_base_scale, STRIKE_SETTLE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	return _anticipation_tween
+
+## X2: a short recoil kick (Sniper on fire): a 0.08 s squash, then back to rest.
+func play_recoil() -> Tween:
+	if pivot == null or not is_inside_tree() or has_enemy_animator():
+		return null
+	_kill_anticipation()
+	if _pulse_tween and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	pivot.scale = _pivot_base_scale
+	if hover_amplitude <= 0.0:
+		pivot.position.y = _pivot_base_position.y
+	var kick := _pivot_base_scale * Vector3(ANTICIPATION_BULGE_XZ, ANTICIPATION_SQUASH_Y, ANTICIPATION_BULGE_XZ)
+	_anticipation_tween = create_tween()
+	_anticipation_tween.tween_property(pivot, "scale", kick, RECOIL_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_anticipation_tween.tween_property(pivot, "scale", _pivot_base_scale, RECOIL_SECONDS * 2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	return _anticipation_tween
+
+## Timeout of an un-struck wind-up: ease the pivot back to rest.
+func _release_anticipation() -> void:
+	_anticipating = false
+	if pivot == null:
+		return
+	var back := create_tween().set_parallel(true)
+	back.tween_property(pivot, "scale", _pivot_base_scale, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if hover_amplitude <= 0.0:
+		back.tween_property(pivot, "position:y", _pivot_base_position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_anticipation_tween = back
+
+func _kill_anticipation() -> void:
+	_anticipating = false
+	if _anticipation_tween and _anticipation_tween.is_valid():
+		_anticipation_tween.kill()
+	_anticipation_tween = null
+
 ## F3: shared enemy death — white-hot rim and a shrink of the Pivot (or the root when the
 ## model has none) to nothing over `seconds`. Returns the shrink tween (null outside the
 ## tree) so the owner can queue_free when it finishes.
@@ -290,7 +408,8 @@ func play_death(seconds: float = 0.25) -> Tween:
 	_set_rim(Color.WHITE, DEATH_RIM_STRENGTH)
 	if not is_inside_tree():
 		return null
-	for t: Tween in [_pulse_tween, _lean_tween, _hover_tween]:
+	_anticipating = false
+	for t: Tween in [_pulse_tween, _lean_tween, _hover_tween, _anticipation_tween]:
 		if t and t.is_valid():
 			t.kill()
 	var target: Node3D = pivot if pivot else self

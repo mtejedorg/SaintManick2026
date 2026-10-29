@@ -31,8 +31,15 @@ func receive_blocked_hit(damage_info: DamageInfo) -> void:
 		SignalBus.hit_blocked.emit(global_position)
 		SignalBus.camera_shake_requested.emit(BLOCKED_SHAKE_STRENGTH, BLOCKED_SHAKE_DURATION)
 
+## Attacker -> this hurtbox, normalised; ZERO when the source is missing or has no position.
+func _hit_normal(damage_info: DamageInfo) -> Vector3:
+	var attacker := damage_info.source as Node3D
+	if attacker == null or not attacker.is_inside_tree() or not is_inside_tree():
+		return Vector3.ZERO
+	return (global_position - attacker.global_position).normalized()
+
 func receive_hit(damage_info: DamageInfo) -> void:
-	var was_invincible = health_component and health_component.is_invincible
+	var was_invincible: bool = health_component != null and health_component.is_invincible
 	var shield_before: float = health_component.current_shield if health_component else 0.0
 	if health_component:
 		health_component.take_damage(damage_info)
@@ -49,7 +56,7 @@ func receive_hit(damage_info: DamageInfo) -> void:
 			SignalBus.camera_shake_requested.emit(BLOCKED_SHAKE_STRENGTH, BLOCKED_SHAKE_DURATION)
 			return
 		var hit_type := "heavy" if damage_info.amount >= DamageInfo.HEAVY_THRESHOLD else "light"
-		SignalBus.hit_landed.emit(global_position, hit_type)
+		SignalBus.hit_landed.emit(global_position, hit_type, _hit_normal(damage_info))
 		# Camera shake: light hit 0.05 strength / 0.12s, heavy hit 0.1 / 0.2s.
 		var shake_strength := 0.1 if hit_type == "heavy" else 0.05
 		var shake_dur := 0.2 if hit_type == "heavy" else 0.12

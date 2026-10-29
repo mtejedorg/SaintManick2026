@@ -15,9 +15,8 @@ const SFX_PATH     := "res://audio/sfx/"
 const MUSIC_PATH   := "res://audio/music/"
 const AMBIENCE_PATH := "res://audio/ambience/"
 
-# These nodes are added to vertical_slice.tscn.
+# These nodes are added to vertical_slice.tscn (SFX plays through the polyphonic pool below).
 # AudioManager finds them at runtime via the SceneTree.
-var _sfx_player: AudioStreamPlayer = null
 var _music_player: AudioStreamPlayer = null
 var _ambience_player: AudioStreamPlayer = null
 
@@ -137,8 +136,7 @@ func _on_player_hit_landed(damage_info: DamageInfo) -> void:
 ## F5: HealthComponent emits player_died on EVERY life lost, before the checkpoint
 ## respawn — the music only stops when the death is terminal (game over).
 func _on_player_died() -> void:
-	var gm := get_node_or_null("/root/GameManager")
-	if gm == null or should_stop_music_on_death(gm.current_lives):
+	if should_stop_music_on_death(GameManager.current_lives):
 		stop_music()
 	play_sfx("death_nick")
 
@@ -150,10 +148,7 @@ static func should_stop_music_on_death(lives_remaining: int) -> bool:
 ## F5: back at the checkpoint — make sure its zone track is playing (play_music skips a
 ## track that is already running, so a surviving zone track is not restarted).
 func _on_player_respawned() -> void:
-	var gm := get_node_or_null("/root/GameManager")
-	if gm == null:
-		return
-	var clip := music_for_tier(tier_for_zone(gm.checkpoint_zone))
+	var clip := music_for_tier(tier_for_zone(GameManager.checkpoint_zone))
 	if clip != "":
 		play_music(clip)
 

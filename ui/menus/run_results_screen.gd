@@ -6,6 +6,7 @@ extends CanvasLayer
 
 const FocusGrace = preload("res://ui/menus/focus_grace.gd")
 const SceneTransition = preload("res://ui/transition/scene_transition.gd")
+const RunStatsGrid = preload("res://ui/menus/run_stats_grid.gd")
 const SLICE_SCENE := "res://levels/slice/vertical_slice.tscn"
 
 ## Batch O: a demo run returns to the title and banks nothing.
@@ -13,12 +14,6 @@ const DEMO_RETURN_TEXT := "RETURN TO TITLE"
 const DEMO_THANKS_TEXT := "THANKS FOR PLAYING THE DEMO"
 ## Owner-supplied call to action (wishlist link etc.), appended to the thanks line when set.
 const DEMO_CTA := ""
-## The slice's zone count (the "N / 10" in ZONES CLEARED).
-const ZONE_COUNT := 10
-const ROW_FONT_SIZE := 26
-const CYAN := Color(0, 0.949, 1, 1)
-const MAGENTA := Color(1, 0, 0.667, 1)
-const WHITE := Color(1, 1, 1, 1)
 ## Rank from the run time: under 6 min S, under 9 A, under 12 B, else C; a run without a lost
 ## life climbs one tier (capped at S).
 const RANKS := ["S", "A", "B", "C"]
@@ -61,8 +56,7 @@ static func thanks_text() -> String:
 
 ## "m:ss" (run_time is seconds).
 static func format_time(seconds: float) -> String:
-	var total: int = maxi(int(seconds), 0)
-	return "%d:%02d" % [int(total / 60.0), total % 60]
+	return RunStatsGrid.format_time(seconds)
 
 ## S / A / B / C from the run time, one tier up for a run that lost no life.
 static func rank_for(run_time: float, lives_lost: int) -> String:
@@ -75,37 +69,21 @@ static func rank_for(run_time: float, lives_lost: int) -> String:
 		tier = maxi(tier - 1, 0)
 	return RANKS[tier]
 
-## [label, value, value colour] for every grid row, in order.
+## [label, value, value tone (a RunStatsGrid.TONE_* theme variation)] for every grid row, in order.
 func stat_rows() -> Array:
 	var gm := GameManager
 	return [
-		["ZONES CLEARED", "%d / %d" % [gm.zones_cleared, ZONE_COUNT], CYAN],
-		["TIME", format_time(gm.run_time), CYAN],
-		["MAX COMBO", "x%d" % gm.max_combo, CYAN],
-		["LIVES LOST", str(gm.lives_lost), CYAN],
-		["SCRAP", str(gm.scrap), CYAN],
-		["CELLS", str(gm.cells), MAGENTA],
-		["CORES", str(gm.cores), WHITE],
+		["ZONES CLEARED", "%d / %d" % [gm.zones_cleared, GameManager.ZONE_COUNT], RunStatsGrid.TONE_CYAN],
+		["TIME", format_time(gm.run_time), RunStatsGrid.TONE_CYAN],
+		["MAX COMBO", "x%d" % gm.max_combo, RunStatsGrid.TONE_CYAN],
+		["LIVES LOST", str(gm.lives_lost), RunStatsGrid.TONE_CYAN],
+		["SCRAP", str(gm.scrap), RunStatsGrid.TONE_CYAN],
+		["CELLS", str(gm.cells), RunStatsGrid.TONE_MAGENTA],
+		["CORES", str(gm.cores), RunStatsGrid.TONE_WHITE],
 	]
 
 func _populate_stats() -> void:
-	for child in stats_grid.get_children():
-		stats_grid.remove_child(child)
-		child.queue_free()
-	for row in stat_rows():
-		var key := Label.new()
-		key.theme_type_variation = &"DimLabel"
-		key.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
-		key.text = row[0]
-		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		stats_grid.add_child(key)
-		var value := Label.new()
-		value.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
-		value.add_theme_color_override("font_color", row[2])
-		value.text = row[1]
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		stats_grid.add_child(value)
+	RunStatsGrid.fill(stats_grid, stat_rows())
 	rank_label.text = "RANK  %s" % rank_for(GameManager.run_time, GameManager.lives_lost)
 
 func _on_continue() -> void:
@@ -113,6 +91,8 @@ func _on_continue() -> void:
 
 ## Q3: a fresh demo run with the same loadout (GameManager.demo_boosters).
 func _on_play_again() -> void:
+	if SceneTransition.is_busy():
+		return # XU4: no second run while the fade is up
 	GameManager.start_new_run(true)
 	change_scene.call(SLICE_SCENE)
 

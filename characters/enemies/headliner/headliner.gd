@@ -295,9 +295,7 @@ func _on_hit_blocked(position: Vector3) -> void:
 ## U2: the floor footprint of the strike (vfx/telegraph_zone.gd), shown for the telegraph and
 ## hidden when the hitbox arms.
 func show_telegraph_zone() -> void:
-	if telegraph_zone:
-		telegraph_zone.show_telegraph(60.0 / maxf(Conductor.bpm, 1.0))
+	TelegraphZoneScript.show_for_beat(telegraph_zone)
 
 func hide_telegraph_zone() -> void:
-	if telegraph_zone:
-		telegraph_zone.hide_telegraph()
+	TelegraphZoneScript.hide_zone(telegraph_zone)

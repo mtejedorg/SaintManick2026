@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/menus/options_menu.gd" id="1_options"]
 [ext_resource type="Theme" path="res://ui/theme/neon_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://ui/menus/prompt_footer.tscn" id="3_footer"]
 
 [node name="OptionsMenu" type="Control"]
 process_mode = 3
@@ -143,3 +144,6 @@ text = "HUD SIZE: 100 %"
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "BACK"
+
+[node name="PromptFooter" parent="Panel/VBox" instance=ExtResource("3_footer")]
+layout_mode = 2

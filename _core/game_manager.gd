@@ -30,6 +30,10 @@ const RUN_BOOSTERS: Array[RunBoosterRes] = [
 	preload("res://_core/persistence/run_boosters/adrenaline.tres"),
 	preload("res://_core/persistence/run_boosters/scrap_magnet.tres"),
 ]
+## XC4: the slice has ten zones. The single source for the HUD's "SECTOR NN / 10" line and the
+## results / game over "ZONES x / 10" rows (those screens still carry their own copy until the
+## UI batch reads this one).
+const ZONE_COUNT := 10
 ## Q7: every GameManager scene change goes through the fade + threaded-load helper.
 const SceneTransition = preload("res://ui/transition/scene_transition.gd")
 
@@ -110,6 +114,8 @@ const SHOP_SCENE := "res://ui/shop/karens_shop.tscn"
 var run_ended: bool = false
 
 func _ready() -> void:
+	for problem in catalog_problems():
+		push_error(problem)
 	if not is_test:
 		start_new_run()
 	SignalBus.enemy_died.connect(_on_enemy_died)
@@ -187,6 +193,18 @@ func run_boosters() -> Array[String]:
 	elif SaveManager and SaveManager.profile:
 		result = SaveManager.profile.get_active_run_boosters()
 	return result
+
+## XC4: every problem RunBooster.validate() finds across the catalog ([] = healthy), plus a
+## duplicate id (find_run_booster would shadow the second one).
+static func catalog_problems(catalog: Array[RunBoosterRes] = RUN_BOOSTERS) -> Array[String]:
+	var problems: Array[String] = []
+	var seen: Dictionary = {}
+	for booster in catalog:
+		problems.append_array(booster.validate())
+		if booster.id != "" and seen.has(booster.id):
+			problems.append("RunBooster '%s': duplicate id" % booster.id)
+		seen[booster.id] = true
+	return problems
 
 ## Q2: the catalog entry whose display_name (what the profile stores) or id matches; null for
 ## "None", "" or an unknown name.
@@ -295,11 +313,9 @@ func begin_death_beat() -> void:
 	var token := _death_beat_token
 	death_beat_pending = true
 	var beat_seconds := death_beat_length()
-	var hit_stop := get_node_or_null("/root/HitStop")
-	if hit_stop:
-		hit_stop.start_hit_stop(DEATH_HIT_STOP_DURATION, DEATH_HIT_STOP_SCALE, true)
+	HitStop.start_hit_stop(DEATH_HIT_STOP_DURATION, DEATH_HIT_STOP_SCALE, true)
 	SignalBus.banner_requested.emit(death_banner_text(last_killer), beat_seconds)
-	get_tree().create_timer(beat_seconds, false, false, true).timeout.connect(func():
+	get_tree().create_timer(beat_seconds, false, false, true).timeout.connect(func() -> void:
 		if token == _death_beat_token:
 			death_beat_pending = false
 			respawn_or_game_over()
@@ -310,9 +326,9 @@ func begin_death_beat() -> void:
 func death_beat_length() -> float:
 	var tree := get_tree()
 	if tree:
-		var player := tree.get_first_node_in_group("player")
-		if player and player.has_method("death_beat_seconds"):
-			return maxf(float(player.death_beat_seconds()), 0.0)
+		var player := tree.get_first_node_in_group("player") as PlayerController
+		if player:
+			return maxf(player.death_beat_seconds(), 0.0)
 	return DEATH_BEAT_SECONDS
 
 ## P9: the death-beat card ("DESTROYED BY RUNNER"; plain "DESTROYED" for an unknown cause).
@@ -343,9 +359,7 @@ func finish_death_beat_now() -> void:
 func cancel_death_beat() -> void:
 	_death_beat_token += 1
 	if death_beat_pending:
-		var hit_stop := get_node_or_null("/root/HitStop")
-		if hit_stop:
-			hit_stop.start_hit_stop(0.0, 1.0, true) # back to normal speed now
+		HitStop.start_hit_stop(0.0, 1.0, true) # back to normal speed now
 	death_beat_pending = false
 
 ## GDD §5: "HP reaching 0 costs a life; permadeath only when HP hits 0 with 0 lives
@@ -424,16 +438,16 @@ func _bank_run_currencies() -> void:
 
 ## Null-safe player lookup — tests run with a dummy current_scene that has no Player,
 ## so every caller must tolerate null.
-func _find_player() -> Node:
+func _find_player() -> PlayerController:
 	if not get_tree() or not get_tree().current_scene:
 		return null
-	return get_tree().current_scene.get_node_or_null("Player")
+	return get_tree().current_scene.get_node_or_null("Player") as PlayerController
 
 ## T3: applies the refilled HP/shield to the live player, teleports him to the last
 ## checkpoint, and grants a short invincibility grace. No-ops cleanly when no player
 ## node exists (headless tests).
 func _respawn_at_checkpoint() -> void:
-	var player = _find_player()
+	var player := _find_player()
 	if not player:
 		return
 	var hc: HealthComponent = player.get_node_or_null("HealthComponent")
@@ -448,10 +462,8 @@ func _respawn_at_checkpoint() -> void:
 	if has_checkpoint:
 		player.global_position = checkpoint_position
 		_restore_checkpoint_mode(player)
-	if "velocity" in player:
-		player.velocity = Vector3.ZERO
-	if "last_safe_position" in player:
-		player.last_safe_position = player.global_position
+	player.velocity = Vector3.ZERO
+	player.last_safe_position = player.global_position
 
 ## I2: the post-respawn grace window -- its own HealthComponent flag (grace_invincible), so
 ## a dash/roll exit clearing its i-frames cannot end it early. Timer-based, pauses with the tree.
@@ -463,7 +475,7 @@ func grant_respawn_grace(hc: HealthComponent, duration: float = -1.0) -> void:
 	var seconds: float = duration if duration >= 0.0 else respawn_grace_duration
 	# A weakref, not the node: a lambda capturing a freed HealthComponent errors when called.
 	var target: WeakRef = weakref(hc)
-	get_tree().create_timer(seconds, false).timeout.connect(func():
+	get_tree().create_timer(seconds, false).timeout.connect(func() -> void:
 		var held := target.get_ref() as HealthComponent
 		if token == _grace_token and held:
 			held.grace_invincible = false
@@ -485,8 +497,8 @@ static func killer_name(source: Object) -> String:
 	if source is PlayerController:
 		return "THE DROP"
 	var stats: Variant = source.get("stats")
-	if stats is Object and "display_name" in stats and str(stats.get("display_name")) != "":
-		return str(stats.get("display_name")).to_upper()
+	if stats is Object and "display_name" in stats and str((stats as Object).get("display_name")) != "":
+		return str((stats as Object).get("display_name")).to_upper()
 	if source is RunnerEnemy:
 		return "RUNNER"
 	if source is BruiserEnemy:
@@ -526,14 +538,12 @@ static func bare_node_name(node_name: String) -> String:
 ## Puts the camera FSM and Nick's movement constraint back to what they were at the
 ## checkpoint — instantly, no tween (the camera snap also kills any in-flight shift so its
 ## tween can't land later and overwrite the restored rail).
-func _restore_checkpoint_mode(player: Node) -> void:
+func _restore_checkpoint_mode(player: PlayerController) -> void:
 	var cam := _find_drone_camera()
 	if cam:
 		cam.snap_to_mode(checkpoint_top_down)
-	if "current_path" in player:
-		player.current_path = checkpoint_path
-	if "is_jump_enabled" in player:
-		player.is_jump_enabled = not checkpoint_top_down
+	player.current_path = checkpoint_path
+	player.is_jump_enabled = not checkpoint_top_down
 
 ## Stores a checkpoint that is not a zone entry (e.g. the Zone 9 elevator arriving at the
 ## dock). Leaves checkpoint_zone, _zones_seen and zones_cleared untouched.
@@ -566,21 +576,20 @@ func _on_player_life_lost(_current_lives: int) -> void:
 
 func _on_zone_entered(zone_name: String) -> void:
 	# T3: every zone entry is a checkpoint — store where Nick was when he crossed in.
-	var player = _find_player()
+	var player := _find_player()
 	if player:
 		checkpoint_zone = zone_name
 		checkpoint_position = player.global_position
-		if "current_path" in player:
-			# Mid camera shift the rail is only assigned when the tween lands, so the
-			# player's current_path is still the OLD mode -- record where the shift is heading.
-			var cam := _find_drone_camera()
-			if cam and cam.is_shifting():
-				var dest: Dictionary = cam.shift_destination()
-				checkpoint_top_down = dest.top_down
-				checkpoint_path = dest.path
-			else:
-				checkpoint_path = player.current_path
-				checkpoint_top_down = player.current_path == null
+		# Mid camera shift the rail is only assigned when the tween lands, so the
+		# player's current_path is still the OLD mode -- record where the shift is heading.
+		var cam := _find_drone_camera()
+		if cam and cam.is_shifting():
+			var dest: Dictionary = cam.shift_destination()
+			checkpoint_top_down = dest.top_down
+			checkpoint_path = dest.path
+		else:
+			checkpoint_path = player.current_path
+			checkpoint_top_down = player.current_path == null
 		has_checkpoint = true
 	if _zones_seen.has(zone_name):
 		return

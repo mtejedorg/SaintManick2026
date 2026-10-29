@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://characters/enemies/runner/runner.gd" id="1_xxx"]
 [ext_resource type="Script" path="res://_core/components/health_component.gd" id="2_xxx"]
@@ -17,6 +17,33 @@ height = 1.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_runner"]
 albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
+resource_name = "kitbash_gunmetal"
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edge_magenta"]
+resource_name = "kitbash_edge_magenta"
+shading_mode = 0
+albedo_color = Color(1, 0.1, 0.75, 1)
+emission_enabled = true
+emission = Color(1, 0, 0.666667, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hood"]
+top_radius = 0.0
+bottom_radius = 0.07732
+height = 0.15464
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_tail"]
+size = Vector3(0.08247, 0.31959, 0.01289)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tail_hem"]
+size = Vector3(0.08247, 0.012, 0.01546)
 
 [node name="Runner" type="CharacterBody3D"]
 collision_layer = 4
@@ -56,3 +83,39 @@ script = ExtResource("6_animator")
 visual_path = NodePath("../MeshInstance3D")
 attack_key = "attack_light"
 run_speed_scale = 1.15
+
+[node name="Hood" type="BoneAttachment3D" parent="MeshInstance3D/Body/Skeleton3D"]
+bone_name = "mixamorig_Head"
+
+[node name="HoodCone" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/Hood"]
+transform = Transform3D(1, 0, 0, 0, 0.89879, 0.43837, 0, -0.43837, 0.89879, 0, 0.08, -0.028)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hood")
+surface_material_override/0 = SubResource("StandardMaterial3D_gunmetal")
+
+[node name="CoatTails" type="BoneAttachment3D" parent="MeshInstance3D/Body/Skeleton3D"]
+bone_name = "mixamorig_Hips"
+
+[node name="CoatTailL" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/CoatTails"]
+transform = Transform3D(0.99027, 0.13706, 0.02417, -0.13917, 0.97522, 0.17196, 0, -0.17365, 0.98481, 0.045, -0.12, -0.05)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tail")
+surface_material_override/0 = SubResource("StandardMaterial3D_gunmetal")
+
+[node name="CoatTailR" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/CoatTails"]
+transform = Transform3D(0.99027, -0.13706, -0.02417, 0.13917, 0.97522, 0.17196, 0, -0.17365, 0.98481, -0.045, -0.12, -0.05)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tail")
+surface_material_override/0 = SubResource("StandardMaterial3D_gunmetal")
+
+[node name="CoatHemL" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/CoatTails"]
+transform = Transform3D(0.99027, 0.13706, 0.02417, -0.13917, 0.97522, 0.17196, 0, -0.17365, 0.98481, 0.0231, -0.27583, -0.02225)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tail_hem")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="CoatHemR" type="MeshInstance3D" parent="MeshInstance3D/Body/Skeleton3D/CoatTails"]
+transform = Transform3D(0.99027, -0.13706, -0.02417, 0.13917, 0.97522, 0.17196, 0, -0.17365, 0.98481, -0.0231, -0.27583, -0.02225)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tail_hem")
+surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")

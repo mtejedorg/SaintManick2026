@@ -1,42 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/hud/zone_title_card.tscn" id="3_ztc"]
 [ext_resource type="PackedScene" path="res://ui/hud/ability_bar.tscn" id="4_ability_bar"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud_hints.tscn" id="5_hints"]
 [ext_resource type="Shader" path="res://ui/hud/low_hp_vignette.gdshader" id="6_vignette"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_beat"]
-bg_color = Color(0.08, 0.08, 0.1, 0.8)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-shadow_color = Color(1, 1, 1, 0.2)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_panel"]
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.039, 0.039, 0.071, 0.85)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0, 0.667, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(1, 0, 0.667, 0.4)
-shadow_size = 8
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("6_vignette")
@@ -272,10 +240,7 @@ vertical_alignment = 1
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0, 0.667, 1)
-theme_override_colors/font_outline_color = Color(0.039, 0.039, 0.071, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"HudWarning"
 text = "LAST LIFE"
 
 [node name="Currencies" type="VBoxContainer" parent="SafeArea"]
@@ -288,42 +253,26 @@ theme_override_constants/separation = 2
 [node name="ScrapLabel" type="Label" parent="SafeArea/Currencies"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0, 0.949, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"HudCurrencyCyan"
 text = "SCRAP  0"
 
 [node name="CellsLabel" type="Label" parent="SafeArea/Currencies"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0, 0.667, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"HudCurrencyMagenta"
 text = "CELLS  0"
 
 [node name="CoresLabel" type="Label" parent="SafeArea/Currencies"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"HudCurrencyWhite"
 text = "CORES  0"
 
 [node name="HudZoneTag" type="Label" parent="SafeArea/Currencies"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"DimLabel"
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HudZoneTag"
 text = "SECTOR 01 / 10"
 
 [node name="BossBarMargin" type="MarginContainer" parent="SafeArea"]
@@ -337,7 +286,7 @@ theme_override_constants/margin_right = 40
 visible = false
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_boss_panel")
+theme_type_variation = &"HudBossPanel"
 
 [node name="BossBarVBox" type="VBoxContainer" parent="SafeArea/BossBarMargin/BossBarContainer"]
 layout_mode = 2
@@ -345,12 +294,7 @@ theme_override_constants/separation = 6
 
 [node name="BossNameLabel" type="Label" parent="SafeArea/BossBarMargin/BossBarContainer/BossBarVBox"]
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(1, 0, 0.667, 0.85)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"HudBossName"
 text = ""
 horizontal_alignment = 1
 
@@ -389,7 +333,6 @@ offset_top = 80.0
 offset_right = 80.0
 offset_bottom = 124.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 32
 text = ""
 horizontal_alignment = 1
 
@@ -403,6 +346,6 @@ offset_top = 20.0
 offset_right = 20.0
 offset_bottom = 60.0
 grow_horizontal = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_beat")
+theme_type_variation = &"HudBeatRing"
 
 [node name="ZoneTitleCard" parent="." instance=ExtResource("3_ztc")]

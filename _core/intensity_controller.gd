@@ -31,19 +31,11 @@ func _on_boss_spawned(_boss_name: String) -> void:
 	_boss_active = true
 	# H4: a boss fight starts at rest -- the grunt boost must not freeze into the fight
 	# (the Headliner raises its own phase-2 tempo later).
-	var conductor := _conductor()
-	if conductor:
-		conductor.target_bpm = get_base_bpm()
+	Conductor.target_bpm = get_base_bpm()
 
 ## H4: the tempo the world rests at right now.
 func get_base_bpm() -> float:
-	var conductor := _conductor()
-	if conductor and conductor.has_method("get_resting_bpm"):
-		return conductor.get_resting_bpm()
-	return base_bpm
-
-func _conductor() -> Node:
-	return get_node_or_null("/root/Conductor")
+	return Conductor.get_resting_bpm()
 
 func _on_boss_died() -> void:
 	_boss_active = false
@@ -59,15 +51,16 @@ func _on_run_started() -> void:
 	_boss_active = false
 
 func get_active_enemy_count() -> int:
-	var active_components: Array = []
-	var hurtboxes = get_tree().get_nodes_in_group("enemy_hurtbox")
-	for hurtbox in hurtboxes:
-		if is_instance_valid(hurtbox) and hurtbox.is_inside_tree() and not hurtbox.is_queued_for_deletion():
+	var active_components: Array[HealthComponent] = []
+	var hurtboxes: Array[Node] = get_tree().get_nodes_in_group("enemy_hurtbox")
+	for node in hurtboxes:
+		var hurtbox := node as Hurtbox3D
+		if hurtbox and is_instance_valid(hurtbox) and hurtbox.is_inside_tree() and not hurtbox.is_queued_for_deletion():
 			if _is_dormant(hurtbox.owner):
 				continue
-			var hc = hurtbox.get("health_component")
+			var hc := hurtbox.health_component
 			if hc and is_instance_valid(hc) and not hc.is_queued_for_deletion():
-				if hc.get("current_health") != null and hc.current_health > 0.0:
+				if hc.current_health > 0.0:
 					if not active_components.has(hc):
 						active_components.append(hc)
 	return active_components.size()
@@ -95,6 +88,4 @@ func update_tempo() -> void:
 	
 	var active_enemy_count := get_active_enemy_count()
 	var target_bpm: float = get_base_bpm() + minf(active_enemy_count * per_enemy_boost, max_boost)
-	var conductor := _conductor()
-	if conductor:
-		conductor.target_bpm = target_bpm
+	Conductor.target_bpm = target_bpm

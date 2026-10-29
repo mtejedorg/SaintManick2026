@@ -1,4 +1,5 @@
 extends Node
+@warning_ignore_start("unused_signal") # a bus declares signals; the emitters and listeners live elsewhere
 ## Global Signal Bus Autoload
 ## All cross-domain events should be routed through here to decouple systems.
 
@@ -40,7 +41,7 @@ signal hit_stop_requested(duration: float, time_scale: float)
 signal camera_shake_requested(strength: float, duration: float)
 signal player_hit_landed(damage_info: DamageInfo)
 ## Emitted by Hurtbox3D when a player attack connects. hit_type: "light" or "heavy".
-signal hit_landed(position: Vector3, hit_type: String)
+signal hit_landed(position: Vector3, hit_type: String, normal: Vector3)
 ## F12: a player attack connected with a boss state shield (Enforcer/Headliner) and was
 ## absorbed — no damage, no meter, but it is NOT a whiff: the combo counter keeps the chain
 ## alive (without incrementing) and VFX may spark at `position`.

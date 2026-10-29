@@ -114,7 +114,8 @@ func test_focused_row_name_prefixes_its_description() -> void:
 	var expected: String = hp.name.to_upper() + " " + String.chr(0x2014) + " "
 	assert_eq(shop.description_name_label.text, expected, "I8: the focused item name prefixes the description")
 	assert_eq(shop.description_name_label.get_theme_color("font_color"), Color(0, 0.961, 1, 1), "...in cyan")
-	var row: Control = shop.description_label.get_parent()
+	# XU3: the row sits in a panel that fills the band between the columns and the booster row.
+	var row: Control = shop.description_label.get_parent().get_parent()
 	assert_eq(row.get_index(), shop.get_node("Background/Margin/VBox/HBox").get_index() + 1, "Right under the two columns")
 	assert_lt(row.get_index(), shop.booster_button.get_index(), "...above the booster button")
 	shop.start_button.grab_focus()

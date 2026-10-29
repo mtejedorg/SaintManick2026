@@ -77,6 +77,8 @@ func cycle(step: int) -> void:
 	_refresh()
 
 func start_demo() -> void:
+	if SceneTransition.is_busy():
+		return # XU4: a held confirm during the fade must not start a second run
 	var picks: Array[String] = []
 	var booster := selected_booster()
 	if booster != NONE:

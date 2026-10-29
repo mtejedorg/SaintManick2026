@@ -8,8 +8,8 @@ Design source of truth: `Documents/GDD.md`. Full architecture contracts: `Docume
 ## Stack & toolchain
 - **Engine:** Godot 4.6.3 stable, Forward+, GDScript only. Headless/console binary: `C:\Users\MARCO\Tools\Godot\Godot_v4.6.3-stable_win64_console.exe` (the validation protocol below depends on it).
 - **Art generation:** local ComfyUI (`D:\AI\ComfyUI\ComfyUI_windows_portable_stable`) driven by the `assetforge` skill (2D art, one-shot meshes) and `modelgen` (full character pipeline; mesh backends in priority order Tripo → Rodin → Meshy → local TRELLIS). Blender cleanup runs over the Blender MCP socket on :9876.
-- **Implementation executor:** multi-file work routes through the agent system (see Agent routing); `senior-dev` decides when to hand off to cravify/Antigravity. Never invoke cravify directly.
-- **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `graphify-out/` (structure graph — caveats in Knowledge routing) · `Documents/` (design truth).
+- **Implementation executor:** multi-file work routes through the agent system (see Agent routing); `senior-dev` decides when to hand off to cravify/Antigravity. Never invoke cravify directly. Implementers `developer-sonnet` / `developer-haiku` live in the author's `~/.claude/agents/` (outside this repo); `senior-dev` plans and reviews on opus and delegates the code to them.
+- **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `graphify-out/` (structure graph — caveats in Knowledge routing) · `Documents/` (design truth) · `BACKLOG.md` (open work) · `STRUCTURE.md` (repo map).
 - **Commits:** conventional style with scope — `feat(player): …`, `fix(audio): …`, `docs(claude): …`. End of session → `/housekeeping` (`/hk`): commit, MemPalace sync, graphify-update flag.
 
 ## Repo map
@@ -19,7 +19,8 @@ characters/       player/ (states, camera_states/, combos/), enemies/<type>/, sh
 levels/           slice/vertical_slice.tscn (main scene), components/, factory/
 ui/  vfx/  assets/  audio/   feature-based UI · effects · shaders+materials · OGG music+SFX
 tests/            run_tests.gd + framework/ + cases/ (100+ assertions across ~42 case files)
-Documents/        GDD.md · CodeArchitecture.md · HANDOFF.md · VerticalSlice.md · tools/balance_tool.html
+Documents/        GDD.md · CodeArchitecture.md · VerticalSlice.md · LevelOne.md · tools/balance_tool.html
+BACKLOG.md  STRUCTURE.md   root: all open work (see Backlog) · the full "where is X" map of the repo
 2D_Assets/ 3D_Assets/ AIConcepts/   art source + generated output — each has a MANIFEST.md (index: ASSETS.md)
 Animations/       Mixamo packs — incl. the RIGGED nick_body_v2.fbx (see gotchas)
 old/  Build/  Renders_and_Videos/   archive & output — never edit, excluded from graphify
@@ -87,6 +88,15 @@ Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManage
 - Art direction is **neon rim, not baked textures** — modelgen/assetforge meshes always pass `--style neon --accent R G B` in Stage 3B (cyan `0.0 0.85 1.0` default, magenta for brutes, orange for explosives).
 - Audio: OGG **Vorbis** only; music sits on the Conductor grid (zones 128 BPM, boss 160 BPM). AudioManager no-ops on missing files by design — check `.import` existence + `default_bus_layout.tres` (Music −6 dB, Ambience −9 dB) before suspecting wiring.
 
+## Backlog — the single list of open work (`BACKLOG.md`, repo root)
+`BACKLOG.md` replaced `Documents/HANDOFF.md` on 2026-10-29 (the old handoff, with the full batch A–AA history, stays readable with `git show cc44c6a:Documents/HANDOFF.md`). It holds every open task, bug, idea, debt item and owner decision, one line each. **Every agent follows these rules:**
+- **Read before you start.** Run `python C:/Users/MARCO/.claude/skills/backlog/bk.py list` (or `/backlog`) at the start of a feature or bugfix. Check the item is not already done or waiting on a deferred owner decision. Do not open `BACKLOG.md` whole.
+- **File it, don't just say it.** Any follow-up, bug found in passing, idea, doc drift or owner deferral goes into the backlog in the same session with `bk.py add "Title" "detail" -p P2 -t task -r "path:line"`. A follow-up that lives only in chat, a report or a code comment is lost.
+- **Close it when it lands.** `bk.py done <id> "commit <hash>"`. Never delete lines; IDs are never reused.
+- **Deferred owner decisions (`decision`) are never resolved silently.** Surface them; the owner answers.
+- **Use the script, not the editor** for BACKLOG.md. Chain several adds in one Bash call with `&&`, never in parallel (they race for the same ID). Specialist agents (including `code-architect` at housekeeping) record state here instead of editing a handoff document.
+- `STRUCTURE.md` is the map of the repository. When you add or move a folder, a scene family or a tool, update it in the same change.
+
 ## Agent routing
 
 **Orchestration layer (runs in Fable):**
@@ -124,7 +134,9 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · grap
 |---|---|
 | Code flow, signal wiring, dependencies — "how does this system work *now*?" | Grep/Glob `.gd`/`.tscn` directly. Code is the only source of truth for code. |
 | Design specs, narrative, balance numbers | `Documents/` — GDD.md, VerticalSlice.md, zone docs |
-| Task status, blockers, remaining work, booby traps | `Documents/HANDOFF.md` (§3 tasks, §4 traps) |
+| Task status, blockers, remaining work, owner decisions | `BACKLOG.md` via the backlog script (see Backlog) |
+| Booby traps that already bit once | `Documents/CodeArchitecture.md` §13–§14 + the gotchas above |
+| "Which file holds X?" / where to start looking | `STRUCTURE.md` |
 | Architecture contract/pattern being touched | `Documents/CodeArchitecture.md` (summary above) |
 | "Why was X built this way?" / "What was decided about Y?" | MemPalace `mempalace_search` — decision, rationale, date, session context |
 | "What was done last session?" | `mempalace_kg_timeline` (decisions) + `git log --oneline` (commits) |
@@ -138,4 +150,4 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · grap
 - graphify has **no GDScript/Godot-scene extractor** (as of v0.9.9) — it never answers code-flow questions. For "how does X call Y", grep the code; don't open the graph.
 - The graph is **refresh-on-demand and goes stale**: check the build date in `graphify-out/GRAPH_REPORT.md` against `git log` — if structural files changed since, treat it as stale and run `/graphify --update` (housekeeping flags this automatically). Scope is pinned by `.graphifyignore` to code/scene structure only (Documents/, assets, archives excluded — those route via the table above).
 
-**Starting a feature or bugfix, in order:** HANDOFF §3 (is it blocked/done already?) → CodeArchitecture §X for the contract you're touching → MemPalace only if still blocked or the change contradicts a past decision.
+**Starting a feature or bugfix, in order:** `BACKLOG.md` (is it blocked/done already?) → CodeArchitecture §X for the contract you're touching → MemPalace only if still blocked or the change contradicts a past decision.

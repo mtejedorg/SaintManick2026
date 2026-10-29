@@ -57,28 +57,10 @@ See **`TESTPLAN.md`** for the automated-coverage table and the manual playtest/r
 
 ---
 
-## Next Steps / Remaining Polish
+## What's next
 
-The designed slice's machine-track systems (combat, economy, shop, input, UI theming, per-zone lighting) are feature-complete; what remains is content that needs a human in the loop:
+Open work, owner decisions and ideas live in **[`BACKLOG.md`](BACKLOG.md)**. The game is in early development; the next milestones are real audio, a hands-on playtest, and Level One.
 
-1. **Art & Animation:** the `NickProto.fbx` placeholder ships only a bind-pose clip — Mixamo clip rename + `animation_map` fill is still pending (expect `AnimationPlayer not found` warnings in the smoke log until then), then Nick model sign-off and the katana `BoneAttachment3D`. Swap the `CSGBox3D` block-outs for real Factory/Neon environment art.
-2. **3D asset generation:** enemy models beyond the current placeholders (bruiser/runner/sniper/enforcer/headliner all use recolored placeholder meshes via `CharacterVisual`).
-3. **Audio:** integrate real audio (SFX + the industrial-techno music stems, including `boss_headliner_phase2.ogg`) — `AudioManager` no-ops on missing files by design, so wiring is in place but silent until assets land.
-4. **Visual grading pass:** re-check bloom/tone-mapping/per-zone lighting now that the DirectionalLight3D's transform/shadows are restored (C2) and now that all 10 zone lights are in.
-5. **Playtest gauntlet:** full run-through checking heavy attacks work at 0 meter, Bass Drop lands cleanly on a downbeat, an old save keeps its banked scrap, and the combo skill tree gating feels right pacing-wise.
-6. **Run Boosters & balance:** implement actual Run-Booster effects (selection already persists) and tune numbers in `tools/balance_tool.html` toward the 2–3 / 4–5 runs-to-clear targets.
-7. **Front-end:** a main-menu/start screen and the diegetic heartbeat tempo readout.
+## Finding your way around
 
----
-
-## Directory Structure
-
-- **`/_core`** - Autoloads (GameManager, Conductor, SignalBus, SaveManager, HitStop), modular Components (Health, Hit/Hurtbox, DamageInfo, combat/combo), the HSM base, `persistence/` (PlayerProfile, ShopUpgrade + `shop_upgrades/` resources), and the object `pool`.
-- **`/characters`** - Player (controller, HSM states, camera-state machine, combo, `combos/` ComboDef resources) and Enemies (data-driven stats + HSM bosses, beat-gated Bruiser telegraph); `shared/` holds the reusable recolorable character visual.
-- **`/levels`** - `slice/vertical_slice.tscn` (Zones 1–10, per-zone lighting, VCR overlay) and reusable `components/` (encounters, wave spawner, hazards, escape, elevator, stage lighting).
-- **`/ui`** - The diegetic HUD (battery/shield overlay/ability bar/lives/beat pulse/currencies), the data-driven Karen's Shop (`ShopUpgrade`-based, combo skill tree), themed menus (pause/game-over/run-results), and `vcr/` (drone-feed overlay).
-- **`/assets/shaders`** - Neon rim (spatial) and VCR overlay (canvas_item, screen-space) shaders.
-- **`/tests`** - Self-contained GDScript test framework + cases (run headless; see TESTPLAN.md).
-- **`/Documents`** - The definitive source of truth (GDD, VerticalSlice.md, CodeArchitecture.md, Roadmap.md).
-- **`/UnityProject`** - The legacy Unity 5 prototype codebase (Deprecated).
-- **`/2D_Assets`** & **`/3D_Assets`** - Art resources, textures, and the placeholder NickProto model.
+**[`STRUCTURE.md`](STRUCTURE.md)** maps the repository (what each folder holds and which file to open for a given question). The design lives in `Documents/` (GDD, VerticalSlice, CodeArchitecture, LevelOne), the playtest checklist in `TESTPLAN.md`.

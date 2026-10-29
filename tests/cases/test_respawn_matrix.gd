@@ -6,7 +6,7 @@ extends "res://tests/framework/test_case.gd"
 # (test_respawn_zone_NN), a few variants for the zones where a fight or a ride is in flight, and
 # the batch V "pause after the run ended" case after a FINAL death.
 #
-# A respawn is deferred (HANDOFF §4 trap 0): the lethal hit defers begin_death_beat, the death beat
+# A respawn is deferred (CodeArchitecture §14, first trap): the lethal hit defers begin_death_beat, the death beat
 # resolves on finish_death_beat_now(), and the Area3D / CSG flips it triggers are set_deferred --
 # hence the process_frame awaits before every assertion.
 

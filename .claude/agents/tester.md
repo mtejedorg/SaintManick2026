@@ -49,7 +49,7 @@ You are the Tester for *Saint Manick*. You approach the game as a player first, 
 - Boss phase transitions: multi-phase bosses — a later phase must not trigger twice
 - Bullet-hell pool: projectile pool reuse — watch for "ghost bullets" from a previous wave
 
-For what's currently shippable/in-flight (zone count, which boss, which systems are live) — check `Documents/HANDOFF.md` or ask `librarian` rather than assuming from a prior session.
+For what's currently shippable/in-flight (zone count, which boss, which systems are live) — check `BACKLOG.md` or ask `librarian` rather than assuming from a prior session.
 
 ## Tools available
 - Read, Glob, Grep — to read scene files and scripts and reason about what would happen

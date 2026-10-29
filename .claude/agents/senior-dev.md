@@ -38,7 +38,7 @@ You are the Senior Game Developer for *Saint Manick*, a Godot 4 2.5D Action-Rogu
 ## Context
 - Nick is the player character. Fall-out-of-world → last safe ground + HP cost — preserve this behavior, it's a permanent design contract, not a WIP detail.
 - Bullet-hell projectile systems are top-down pooled — extend the pattern, don't bypass it.
-- For current project state (zone count, what's shipped, in-flight work) — check `Documents/HANDOFF.md` or ask `librarian` rather than trusting a hardcoded snapshot here, which will drift.
+- For current project state (zone count, what's shipped, in-flight work) — check `BACKLOG.md` or ask `librarian` rather than trusting a hardcoded snapshot here, which will drift.
 
 ## Tools available
 - Glob, Grep, Read — for exploration and planning

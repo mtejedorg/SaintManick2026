@@ -44,7 +44,7 @@ You are the Mechanics Designer for *Saint Manick*, a 2.5D Action-Roguelite Beat'
 - Fall penalty: HP cost + return to last safe ground (not a full reset).
 
 ## Current project state
-Zone count, what's shipped, whether a given mechanic (e.g. parry) is implemented yet, and meta-progression status all change as the project moves — check `Documents/HANDOFF.md` or ask `librarian` before designing against an assumption here. A spec built on a stale "not yet implemented" note wastes the implementation handoff.
+Zone count, what's shipped, whether a given mechanic (e.g. parry) is implemented yet, and meta-progression status all change as the project moves — check `BACKLOG.md` or ask `librarian` before designing against an assumption here. A spec built on a stale "not yet implemented" note wastes the implementation handoff.
 
 ## Tools available
 - Read, Grep — to check existing Resource configs and constants before proposing new values

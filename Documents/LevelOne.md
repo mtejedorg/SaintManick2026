@@ -1,8 +1,8 @@
 # LEVEL ONE — The Suburbs (design rev. 1, 2026-10-27)
 
-> **Status: DESIGN ONLY — nothing in this document is built.** Level One is the first district of the full game, launched from **START RUN** (owner direction 2026-10-27, `HANDOFF.md` §2b). The public demo stays the vertical slice (`VerticalSlice.md`, START DEMO, no shop). This document is the production brief for Level One; it extends the GDD (rev. 3.1, §8) and resolves nothing the owner has deferred. Every number not already fixed by the GDD or a `.tres` is **first pass** and goes through `Documents/tools/balance_tool.html` before it reaches data.
+> **Status: DESIGN ONLY — nothing in this document is built.** Level One is the first district of the full game, launched from **START RUN** (owner direction 2026-10-27, tracked as BL-004 in `BACKLOG.md`). The public demo stays the vertical slice (`VerticalSlice.md`, START DEMO, no shop). This document is the production brief for Level One; it extends the GDD (rev. 3.1, §8) and resolves nothing the owner has deferred. Every number not already fixed by the GDD or a `.tres` is **first pass** and goes through `Documents/tools/balance_tool.html` before it reaches data.
 >
-> Sources: `GDD.md` rev. 3 · `VerticalSlice.md` rev. 3 · `HANDOFF.md` §2b/§3-D · MemPalace (wing SaintManick, room decisions: audit decisions of 2026-10-26, owner direction of 2026-10-27) · specialist briefs by level-designer, mechanics-designer and narrative-designer (2026-10-27), reconciled here (Appendix A lists where they diverged and what this revision chose).
+> Sources: `GDD.md` rev. 3 · `VerticalSlice.md` rev. 3 · `BACKLOG.md` (BL-004 and the deferred decisions) · MemPalace (wing SaintManick, room decisions: audit decisions of 2026-10-26, owner direction of 2026-10-27) · specialist briefs by level-designer, mechanics-designer and narrative-designer (2026-10-27), reconciled here (Appendix A lists where they diverged and what this revision chose).
 
 ---
 
@@ -369,7 +369,7 @@ Line 8b sells the Double Jump purchase on the first run — a visible "come back
 
 ## 10. Production estimate
 
-Each batch is one focused session sized like the audit batches A–O in `HANDOFF.md` §2: 5–20 commits, its own tests, and the CLAUDE.md gate (import + title smoke + slice smoke + Level One smoke once it exists + tests **never below 447 and rising**, zero grep hits, no new warnings; the visual gate whenever scenes, materials or models change; executor DONE claims audited by grep or log). Art and audio are human / modelgen work that runs in parallel from batch 5 on.
+Each batch is one focused session sized like the audit batches A–O (the retired `Documents/HANDOFF.md`, still in git history): 5–20 commits, its own tests, and the CLAUDE.md gate (import + title smoke + slice smoke + Level One smoke once it exists + tests **never below 447 and rising**, zero grep hits, no new warnings; the visual gate whenever scenes, materials or models change; executor DONE claims audited by grep or log). Art and audio are human / modelgen work that runs in parallel from batch 5 on.
 
 | # | Batch | Deliverables | Depends on | Gate |
 |---|---|---|---|---|

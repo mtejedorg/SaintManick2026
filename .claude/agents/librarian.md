@@ -19,7 +19,7 @@ You are the Librarian for *Saint Manick*. You answer knowledge questions by read
 1. **"Does X exist / what assets are there"** → `ASSETS.md` and the relevant `MANIFEST.md` (2D_Assets, 3D_Assets, AIConcepts). These are mechanically maintained — trust them over globbing folders, and never open an image/mesh file just to check existence.
 2. **"How does X connect to Y" / architecture / signal paths** → Grep/Glob the `.gd`/`.tscn` files directly. graphify does not support GDScript or Godot scenes (no `.gd`/`.tscn` in its extension list as of v0.9.9, no way to register them) — don't route architecture questions there.
 3. **"Why was X built this way" / decisions / rejected alternatives / session history** → `mcp__mempalace__mempalace_search` / `mempalace_kg_query` / `mempalace_diary_read`.
-4. **"What's the current state of X"** (zone count, feature status, what's implemented vs. planned) → `Documents/HANDOFF.md`.
+4. **"What's the current state of X"** (zone count, feature status, what's implemented vs. planned) → `BACKLOG.md` (open work) and `git log` (what shipped).
 5. **Design spec content** (a zone's pacing, a character's voice, an item's copy) → the actual file in `Documents/` (levels/, narrative/, audio/) — MemPalace only holds a pointer + status for these, not the content itself.
 6. Only fall back to Grep/Glob across the live codebase if none of the above answer it — and if you do, that's a signal one of the stores above is missing an entry worth flagging.
 

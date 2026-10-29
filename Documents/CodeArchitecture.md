@@ -125,7 +125,7 @@ Top-down phases spawn many projectiles; GDScript `instantiate()`/`queue_free()` 
 
 ---
 
-## 13. The Physics-Flush Rule, Layers and Deferred Work (added Oct 2026 — every bite is in HANDOFF §4)
+## 13. The Physics-Flush Rule, Layers and Deferred Work (added Oct 2026; the wider trap list is §14)
 - **Never mutate physics state inside a physics callback.** `Area3D` `area_entered`/`body_entered` handlers (hitboxes, triggers, pools) must not `add_child`, free, or flip `monitoring`/`monitorable`/`use_collision` directly — use `set_deferred` / `call_deferred`. The lethal-hit → respawn chain is deferred for this reason (§10); `ObjectPool` and `ZoneEncounter` gates use `set_deferred`.
 - **Every deferred spawn carries a generation token** (`ZoneEncounter._generation`, the elevator start, the death beat, onboarding prompts, staggered wave entries): a respawn or a new run bumps the generation and the stale callback returns early. No "is this still valid?" guessing by node state.
 - **Physics layers:** world 1 · player body 2 · enemy bodies 3 (mask world + player + enemies) · hitboxes/hurtboxes 10–14. Any `Area3D` that must detect Nick's *body* masks layer 2; hitboxes mask the hurtbox layers only. `tools/capture/probe_triggers.tscn` proves the slice's triggers fire.
@@ -133,3 +133,18 @@ Top-down phases spawn many projectiles; GDScript `instantiate()`/`queue_free()` 
 - **Rails:** `player.current_path` is a setter that eases Nick onto the rail; top-down passes `null`; rail ends must overlap the next trigger (`test_rail_reachability`). Gates and barriers stand at least 11.5 m above the floor (the double jump reaches ~11 m; `test_level_fixes` probes every gate).
 - **Tuning is data:** player numbers live in `characters/player/player_tuning.tres` (`PlayerTuning`), enemy numbers in `*_stats.tres`, combos in `ComboDef` resources, run boosters in `_core/persistence/run_boosters/`. Tests assert invariants against the shipped resources, never hand-copied values; `Documents/tools/balance_tool.html` mirrors the resources and `test_balance_tool_parity` keeps it honest.
 - **Global signals added since §5 was written:** `camera_shift_finished`, `banner_requested`, `boss_shield_changed`, `beat_dodge_landed`, `shield_broken`, `screen_flash_requested`, `enemy_telegraphed`. Each has a single emitter and documented listeners; a parent↔child concern never goes on the bus.
+
+## 14. Booby Traps (ported from the retired HANDOFF §4, Oct 2026 — every executor reads this)
+The Godot gotchas and design rules that have each bitten once live in `.claude/CLAUDE.md`; these are the ones that did not fit there. The physics-flush rule, layers and rails are in §13.
+- **Respawn is deferred.** A lethal hit calls `GameManager.respawn_or_game_over` via `call_deferred` (the chain used to run inside the physics flush and flip monitoring / use_collision there). Tests that kill Nick must `await get_tree().process_frame` before asserting respawn state. `Area3D` / CSG flips stay `set_deferred`.
+- **Hitboxes:** the Mixamo body faces local +Z; forward offsets go on Z, not X.
+- **Line endings:** `levels/slice/vertical_slice.tscn` is CRLF. Rewriting it with a script that normalises line endings makes a 2000-line diff; preserve them.
+- **`ZoneAtmosphere` duplicates the Environment at runtime;** `stage_light.gd` overrides scene energy / colour in `_ready`. Scene-side edits to those values do not stick at runtime.
+- **Two Godot instances** on the project at once are fine for tests and smoke runs; never two `--import`s.
+- **Parallel executors:** give each a disjoint file set (one writer per file), tell them NOT to run `--import` (the orchestrator imports once at the end), and that a failing test in a file they do not own may belong to another executor. A new `class_name` is not visible to other scripts until an import / editor scan: use a `preload` alias or avoid `class_name` in a parallel batch.
+- **Unshaded materials ignore EMISSION in 4.6:** over-bright albedo (2.0+) is what makes unshaded VFX bloom. `billboard_mode` particles discard velocity alignment; use `transform_align`.
+- **The capture tool freezes the scene and never fires `zone_entered`** (atmosphere is applied by `apply_zone`); anything driven only by `zone_entered` (ambient mote colour, the hint strip) shows its Zone 1 state in every capture. `hud_full_state` waits 0.6 s for the boss card.
+- **Hable filmic + `tonemap_white` 6:** a literal HDR colour renders differently from its linear value (the amber marquee came out yellow at (2.5, 1.4, 0.25)). Drive HDR tints through a script export and judge by capture.
+- **The test runner swaps the save path** to `user://test_profile_<pid>.tres`. A test that needs the profile gets a fresh `PlayerProfile` each case; never read `user://save_data.tres` in a test.
+- **Colour language:** magenta and amber floor rings / discs mean telegraph, spawn or shock ring. Static dressing must not reuse them (the Zone 3 seal and the Zone 10 stage ring did; batch V recoloured them).
+- **Bash heredocs containing apostrophes break in the agent harness.** Write scripts with the Write tool and run the file.

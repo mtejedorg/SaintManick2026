@@ -165,7 +165,7 @@
       <div class="row"><label>Exposure factor</label><input type="number" id="s_expo" value="0.13" step="0.01"></div>
       <div class="row"><label>Sweeper DPS gain %</label><input type="number" id="s_swe" value="0"></div>
       <div class="row"><label>Battery Ram DPS gain %</label><input type="number" id="s_ram" value="0"></div>
-      <div class="note">Per enemy group: threat = min(cap,n)/n · Σ(dmg ÷ cycle s) · Σ(effHP ÷ DPS), then × exposure factor. Cycle = beats × 60 / BPM. <b>Exposure 0.13</b> is calibrated so the Enforcer/Headliner at shipped HP land near the old tool's mini-boss/boss rows (55 / 110). DPS 30 (≈ named-route DPS ~50, test_batch_k K1, × ~60 % uptime — <b>playtest</b>), Enforcer/Headliner cycles and the exposure factor are <b>placeholders for the playtest gauntlet (HANDOFF H6)</b>. Combo DPS gains are unmeasured (D3) and default to 0. Hazards (pistons, bomb grid, kill wall, doors) are not in the threat.</div>
+      <div class="note">Per enemy group: threat = min(cap,n)/n · Σ(dmg ÷ cycle s) · Σ(effHP ÷ DPS), then × exposure factor. Cycle = beats × 60 / BPM. <b>Exposure 0.13</b> is calibrated so the Enforcer/Headliner at shipped HP land near the old tool's mini-boss/boss rows (55 / 110). DPS 30 (≈ named-route DPS ~50, test_batch_k K1, × ~60 % uptime — <b>playtest</b>), Enforcer/Headliner cycles and the exposure factor are <b>placeholders for the playtest gauntlet (BACKLOG BL-003)</b>. Combo DPS gains are unmeasured (D3) and default to 0. Hazards (pistons, bomb grid, kill wall, doors) are not in the threat.</div>
     </div>
 
     <div class="panel" style="margin-top:14px">
@@ -213,7 +213,7 @@
         <button class="alt" id="s_pD4">Apply D4: Sweeper 15 / Ram 20</button>
         <button class="alt" id="s_reset">Reset to shipped</button>
       </div>
-      <div class="note">Proposal values come from HANDOFF.md §3-D (D2 growth ×1.5, caps unspecified; D4 Sweeper 15 + Ram 20 = one run's Cells). They are <b>not shipped</b>: the .tres hold 20 / 25. The boss-HP proposal (Enforcer 900 / Headliner 2400, Decision D13) <b>is shipped</b>, so its button was removed; the enemy .tres hold 900 / 2400.</div>
+      <div class="note">Proposal values come from BACKLOG.md (BL-008, BL-009) (D2 growth ×1.5, caps unspecified; D4 Sweeper 15 + Ram 20 = one run's Cells). They are <b>not shipped</b>: the .tres hold 20 / 25. The boss-HP proposal (Enforcer 900 / Headliner 2400, Decision D13) <b>is shipped</b>, so its button was removed; the enemy .tres hold 900 / 2400.</div>
     </div>
 
     <div class="panel" style="margin-top:14px">
@@ -274,9 +274,9 @@
           <tr><td class="l">Cost growth</td><td class="l">×1.5 per buy</td><td class="l">flat, uncapped (karens_shop.gd)</td></tr>
           <tr><td class="l">Lives → HP bars</td><td class="l">3 lives = 3 bars</td><td class="l">3 lives = 3 respawns = 4 bars (game_manager.gd:139-160)</td></tr>
           <tr><td class="l">Scrap on a death</td><td class="l">40 % of the fatal encounter</td><td class="l">every kill pays immediately; 100 % banked (editable above)</td></tr>
-          <tr><td class="l">Cells costs</td><td class="l">no Cells at all</td><td class="l">Sweeper 20 + Battery Ram 25 = 45 (HANDOFF D4 text says 15 + 20 = 35)</td></tr>
+          <tr><td class="l">Cells costs</td><td class="l">no Cells at all</td><td class="l">Sweeper 20 + Battery Ram 25 = 45 (the D4 proposal in BACKLOG BL-009 says 15 + 20 = 35)</td></tr>
           <tr><td class="l">Boss HP</td><td class="l">threat rows only</td><td class="l">Enforcer 900, Headliner 2400 (Decision D13; enforcer_stats.tres / headliner_stats.tres)</td></tr>
-          <tr><td class="l">Yield vs tool</td><td class="l">Slice-B scope Scrap 307, full game 556</td><td class="l">full clear 2319 → 7.6× / 4.2×; the HANDOFF “≈3.7×” does not reproduce</td></tr>
+          <tr><td class="l">Yield vs tool</td><td class="l">Slice-B scope Scrap 307, full game 556</td><td class="l">full clear 2319 → 7.6× / 4.2×; the old HANDOFF “≈3.7×” (git history) does not reproduce</td></tr>
         </tbody>
       </table>
     </div>

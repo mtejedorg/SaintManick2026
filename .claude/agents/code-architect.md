@@ -32,7 +32,7 @@ Run at the end of every significant session or when triggered:
 5. Sync `.claude/CLAUDE.md` routing table — add any new agents or systems introduced this session.
 6. Update `TESTPLAN.md` — append test cases for any new mechanic or system that shipped.
 7. Update `Documents/` design docs if a mechanic or level was significantly changed.
-8. Update `Documents/HANDOFF.md` current-state section — this is the single source of truth for volatile project state (zone count, feature status); specialist agents point here instead of embedding state in their own files.
+8. Update `BACKLOG.md` through the backlog script (`python C:/Users/MARCO/.claude/skills/backlog/bk.py`): close finished items, add follow-ups and deferred decisions. It is the single source of truth for open work; specialist agents point here instead of embedding state in their own files.
 
 ## Architecture guardrails (enforce these in every decision)
 - Signals over direct calls

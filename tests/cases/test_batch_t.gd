@@ -85,7 +85,18 @@ func test_t1_the_hud_hosted_card_reads_after_a_zone_entered() -> void:
 
 # --- T2 --------------------------------------------------------------------------------
 
+## The beat pulses (Bruiser._on_beat scales the visual 1.1x, CharacterVisual.beat_pulse stretches the
+## pivot) are transient tweens; put both back to rest so the span is the at-rest height.
+func _rest_pose(e: Node3D) -> void:
+	if e.get("mesh_instance") != null and e.get("_base_scale") != null:
+		(e.get("mesh_instance") as Node3D).scale = e.get("_base_scale")
+	for n in e.find_children("*", "CharacterVisual", true, false):
+		var v := n as CharacterVisual
+		if v.pivot != null:
+			v.pivot.scale = v._pivot_base_scale
+
 func _bone_span(e: Node3D) -> float:
+	_rest_pose(e)
 	var sk := e.find_child("Skeleton3D", true, false) as Skeleton3D
 	var lo := INF
 	var hi := -INF

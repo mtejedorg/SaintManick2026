@@ -6,6 +6,10 @@ extends Control
 ## Q4: three accessibility rows in the same button pattern -- SCREEN SHAKE (cycles 100 % /
 ## OFF / 50 %), VCR EFFECTS and REDUCE FLASHES toggles -- persisted in the PlayerProfile and
 ## read by gameplay through GameManager.shake_multiplier() / vcr_enabled() / reduce_flashes().
+## AA-U6: a GRAPHICS row (HIGH / MEDIUM / LOW, medium default) cycles the same way and calls
+## GraphicsSettings.apply(preset) when the render batch's script exists.
+
+const GraphicsPreset = preload("res://ui/menus/graphics_preset.gd")
 
 signal closed
 
@@ -23,6 +27,7 @@ const SHAKE_STEPS: Array[float] = [0.0, 0.5, 1.0]
 @onready var vcr_toggle: Button = $Panel/VBox/VcrToggle
 @onready var flash_toggle: Button = $Panel/VBox/FlashToggle
 @onready var hud_size_button: Button = $Panel/VBox/HudSizeButton
+@onready var graphics_button: Button = $Panel/VBox/GraphicsButton
 @onready var back_button: Button = $Panel/VBox/BackButton
 
 func _ready() -> void:
@@ -37,6 +42,7 @@ func _ready() -> void:
 	vcr_toggle.toggled.connect(_on_vcr_toggled)
 	flash_toggle.toggled.connect(_on_flash_toggled)
 	hud_size_button.pressed.connect(cycle_hud_scale.bind(1))
+	graphics_button.pressed.connect(cycle_graphics.bind(1))
 	back_button.pressed.connect(close)
 	_wire_focus()
 	_sync_from_profile()
@@ -72,6 +78,12 @@ func _input(event: InputEvent) -> void:
 	elif hud_size_button.has_focus() and event.is_action_pressed("ui_right"):
 		cycle_hud_scale(1)
 		get_viewport().set_input_as_handled()
+	elif graphics_button.has_focus() and event.is_action_pressed("ui_left"):
+		cycle_graphics(-1)
+		get_viewport().set_input_as_handled()
+	elif graphics_button.has_focus() and event.is_action_pressed("ui_right"):
+		cycle_graphics(1)
+		get_viewport().set_input_as_handled()
 
 func _sliders() -> Array[HSlider]:
 	return [master_slider, music_slider, sfx_slider]
@@ -79,7 +91,7 @@ func _sliders() -> Array[HSlider]:
 ## Up/down walk the column and wrap; left/right stay on the sliders' values, and never leave
 ## the panel from the buttons.
 func _wire_focus() -> void:
-	var chain: Array[Control] = [master_slider, music_slider, sfx_slider, fullscreen_toggle, shake_button, vcr_toggle, flash_toggle, hud_size_button, back_button]
+	var chain: Array[Control] = [master_slider, music_slider, sfx_slider, fullscreen_toggle, shake_button, vcr_toggle, flash_toggle, hud_size_button, graphics_button, back_button]
 	for i in chain.size():
 		var c := chain[i]
 		var prev := chain[(i - 1 + chain.size()) % chain.size()]
@@ -88,7 +100,7 @@ func _wire_focus() -> void:
 		c.focus_neighbor_bottom = c.get_path_to(next)
 		c.focus_previous = c.get_path_to(prev)
 		c.focus_next = c.get_path_to(next)
-	for b in [fullscreen_toggle, shake_button, vcr_toggle, flash_toggle, hud_size_button, back_button]:
+	for b in [fullscreen_toggle, shake_button, vcr_toggle, flash_toggle, hud_size_button, graphics_button, back_button]:
 		b.focus_neighbor_left = b.get_path_to(b)
 		b.focus_neighbor_right = b.get_path_to(b)
 
@@ -113,6 +125,7 @@ func _refresh_labels() -> void:
 	vcr_toggle.text = "VCR EFFECTS: %s" % ("ON" if vcr_toggle.button_pressed else "OFF")
 	flash_toggle.text = "REDUCE FLASHES: %s" % ("ON" if flash_toggle.button_pressed else "OFF")
 	hud_size_button.text = "HUD SIZE: %s" % hud_scale_text(_hud_scale_value())
+	graphics_button.text = "GRAPHICS: %s" % GraphicsPreset.label(_graphics_value())
 
 func _on_volume_changed(value: float, bus: StringName) -> void:
 	var linear := clampf(value / 100.0, 0.0, 1.0)
@@ -189,6 +202,21 @@ func cycle_hud_scale(step: int) -> void:
 	p.hud_scale_chosen = true
 	SaveManager.save_profile()
 	p.emit_changed()
+	_refresh_labels()
+
+func _graphics_value() -> String:
+	var p: PlayerProfile = SaveManager.profile if SaveManager else null
+	return GraphicsPreset.normalized(p.graphics_preset) if p else GraphicsPreset.DEFAULT_PRESET
+
+## AA-U6: steps GRAPHICS through HIGH / MEDIUM / LOW by `step`, wrapping; the pick is saved and
+## applied through GraphicsSettings.apply when that script exists.
+func cycle_graphics(step: int) -> void:
+	var p: PlayerProfile = SaveManager.profile if SaveManager else null
+	if p == null:
+		return
+	p.graphics_preset = GraphicsPreset.stepped(p.graphics_preset, step)
+	SaveManager.save_profile()
+	GraphicsPreset.apply(p.graphics_preset)
 	_refresh_labels()
 
 func _on_vcr_toggled(on: bool) -> void:

@@ -39,6 +39,7 @@ extends CanvasLayer
 ## Q8: full-screen magenta edge glow at low HP (ui/hud/low_hp_vignette.gdshader).
 @onready var low_hp_vignette: ColorRect = $LowHpVignette
 
+const GraphicsPreset = preload("res://ui/menus/graphics_preset.gd")
 const COMBO_CYAN := Color(0.0, 0.961, 1.0, 1.0)
 ## Below this fraction of max HP the battery pulses magenta on every beat.
 const LOW_HP_RATIO := 0.25
@@ -106,6 +107,9 @@ func _ready() -> void:
 	GameManager.scrap_changed.connect(_on_scrap_changed)
 	GameManager.cells_changed.connect(_on_cells_changed)
 	GameManager.cores_changed.connect(_on_cores_changed)
+
+	# AA-U6: the slice re-applies the saved GRAPHICS preset at load (guarded: GraphicsSettings may not exist).
+	GraphicsPreset.apply_saved()
 
 	# Initial UI Setup
 	# Each HUD owns its vignette material (the scene's sub-resource is shared between instances).

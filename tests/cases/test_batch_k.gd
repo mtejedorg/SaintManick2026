@@ -105,7 +105,9 @@ func test_k1_named_routes_out_damage_heavy_mashing() -> void:
 
 func test_k2_free_dodge_cancel_late_in_recovery_after_a_connected_hit() -> void:
 	var player := _player(12040.0)
-	var attack: Node = _attack(player, false)
+	# AA-M1 (D43): Tri-Cut's hits (a light) cancel anywhere in their recovery; the K2 window rule
+	# is every other hit's, here a mashed heavy.
+	var attack: Node = _attack(player, true)
 	player.ability_meter = 50.0
 	var recovery: float = attack.current_hit_duration * (1.0 - attack.ACTIVE_WINDOW_FRACTION)
 	# 30 percent into recovery: no free cancel yet.
@@ -122,7 +124,9 @@ func test_k2_free_dodge_cancel_late_in_recovery_after_a_connected_hit() -> void:
 
 func test_k2_no_free_cancel_after_a_whiff() -> void:
 	var player := _player(12060.0)
-	var attack: Node = _attack(player, false)
+	# AA-M1 (D43): a whiffed LIGHT is the first hit of Tri-Cut, the one route that may cancel after any
+	# hit (test_batch_aa_mech); the K2 rule still binds every other hit, here a mashed heavy.
+	var attack: Node = _attack(player, true)
 	var recovery: float = attack.current_hit_duration * (1.0 - attack.ACTIVE_WINDOW_FRACTION)
 	attack.attack_timer = recovery * 0.3
 	assert_false(player.hit_connected, "A new hit has not connected yet")

@@ -14,3 +14,4 @@ hitbox_scale = Vector3(1.5, 1.0, 1.5)
 is_launcher = false
 is_guard_breaking = false
 meter_cost = 0.0
+meter_per_extra_target = 9.0

@@ -134,7 +134,7 @@ func test_half_meter_lights_five_segments() -> void:
 	assert_eq(bar.lit_segments(), 5, "50/100 -> 5 of 10 cells")
 	var lit := 0
 	for cell in bar.segments.get_children():
-		if cell.theme_type_variation == &"HudSegment":
+		if cell.theme_type_variation == &"HudSegmentAmber":
 			lit += 1
 	assert_eq(lit, 5, "...five cells drawn lit")
 
@@ -153,7 +153,7 @@ func test_meter_strip_has_ten_cells_ticks_and_scale() -> void:
 func test_meter_fill_rests_cyan_and_holds_white_when_armed() -> void:
 	var bar := _ability_bar()
 	SignalBus.ability_meter_changed.emit(100.0, 100.0)
-	assert_eq(bar.segments.get_child(0).theme_type_variation, &"HudSegment", "Resting fill is cyan")
+	assert_eq(bar.segments.get_child(0).theme_type_variation, &"HudSegmentAmber", "Resting fill is amber (AA-U3)")
 	assert_false(bar.caption_lit(), "BASS DROP caption dim until armed")
 	SignalBus.bass_drop_armed.emit(true)
 	for cell in bar.segments.get_children():
@@ -161,9 +161,9 @@ func test_meter_fill_rests_cyan_and_holds_white_when_armed() -> void:
 	assert_true(bar.caption_lit(), "...and the caption lights")
 	SignalBus.bass_drop_armed.emit(false)
 	SignalBus.ability_meter_changed.emit(0.0, 100.0)
-	assert_eq(bar.segments.get_child(0).theme_type_variation, &"HudSegmentEmpty", "Spent -> empty")
+	assert_eq(bar.segments.get_child(0).theme_type_variation, &"HudSegmentAmberEmpty", "Spent -> empty")
 	SignalBus.ability_meter_changed.emit(30.0, 100.0)
-	assert_eq(bar.segments.get_child(0).theme_type_variation, &"HudSegment", "...then cyan again")
+	assert_eq(bar.segments.get_child(0).theme_type_variation, &"HudSegmentAmber", "...then amber again")
 	assert_false(bar.caption_lit(), "...caption dim")
 
 # --- Theme + no raster art --------------------------------------------------------------

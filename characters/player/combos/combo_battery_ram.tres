@@ -15,3 +15,6 @@ is_launcher = false
 is_guard_breaking = true
 is_shield_breaker = true
 meter_cost = 0.0
+commits = true
+commit_recovery_seconds = 0.25
+commit_vulnerability_multiplier = 1.25

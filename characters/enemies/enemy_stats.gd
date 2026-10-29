@@ -81,3 +81,9 @@ static func feet_offset_of(body: Node) -> float:
 ## (most grunts only drop scrap; cells are reserved for stronger mid-journey enemies like
 ## the Enforcer miniboss).
 @export var cells: int = 0
+## AA-M2 (D45): explosive grunts (the Detonator) -- the player distance (m) that lights the fuse, the
+## fuse length in primary beats and the burst radius (m). 0 = not an exploder. The burst deals
+## `damage` to everything inside the radius.
+@export var fuse_trigger_range: float = 0.0
+@export var fuse_beats: int = 0
+@export var blast_radius: float = 0.0

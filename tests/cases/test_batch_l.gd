@@ -92,7 +92,7 @@ func test_l2_l3_zone_3_4_5_wave_compositions() -> void:
 	assert_eq(_composition(z3.waves[1]), {"runner": 3}, "D16: Zone 3 wave 2 is three Runners, no Bruiser")
 	var z4: ZoneEncounter = slice.get_node("Z4_Encounter")
 	assert_eq(z4.waves.size(), 1, "D9: Zone 4 is one wave")
-	assert_eq(_composition(z4.waves[0]), {"runner": 3, "bruiser": 1, "sniper": 2}, "D9+D16: 3 Runners + the Bruiser debut + 2 catwalk Snipers")
+	assert_eq(_composition(z4.waves[0]), {"runner": 4, "sniper": 2}, "D53: 4 Runners + 2 catwalk Snipers (the Bruiser debuts in Zone 5)")
 	var w4: WaveDef = z4.waves[0]
 	for i in w4.enemies.size():
 		var is_sniper: bool = (w4.enemies[i] as PackedScene).resource_path.get_file().begins_with("sniper")
@@ -102,10 +102,10 @@ func test_l2_l3_zone_3_4_5_wave_compositions() -> void:
 			assert_not_null(z4.spawner.get_node_or_null(w4.spawn_markers[i]), "...that exists (%s)" % w4.spawn_markers[i])
 	var z5: ZoneEncounter = slice.get_node("Z5_Encounter")
 	assert_eq(z5.waves.size(), 1, "D9: Zone 5 is one wave")
-	assert_eq(_composition(z5.waves[0]), {"runner": 3, "bruiser": 1}, "D9: 3 Runners + 1 Bruiser")
+	assert_eq(_composition(z5.waves[0]), {"runner": 1, "detonator": 2, "bruiser": 1}, "D9 + D45: 1 Runner + 2 Detonators (two Runners became bombers) + 1 Bruiser")
 	var z6: ZoneEncounter = slice.get_node("Z6_Encounter")
 	assert_eq(z6.waves.size(), 2, "Zone 6 unchanged")
-	assert_eq(_composition(z6.waves[0]), {"runner": 8, "bruiser": 2}, "Zone 6 wave 1 unchanged")
+	assert_eq(_composition(z6.waves[0]), {"runner": 6, "detonator": 2, "bruiser": 2}, "D45: Zone 6 wave 1 swaps two Runners for Detonators")
 	assert_eq(_composition(z6.waves[1]), {"sniper": 3}, "Zone 6 wave 2 unchanged")
 
 func test_l2_the_removed_wave_resources_are_gone_from_the_scene() -> void:

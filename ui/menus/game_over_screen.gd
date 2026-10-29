@@ -6,6 +6,7 @@ extends CanvasLayer
 const FocusGrace = preload("res://ui/menus/focus_grace.gd")
 const SceneTransition = preload("res://ui/transition/scene_transition.gd")
 const RunStatsGrid = preload("res://ui/menus/run_stats_grid.gd")
+const RunResultsScreen = preload("res://ui/menus/run_results_screen.gd")
 const SLICE_SCENE := "res://levels/slice/vertical_slice.tscn"
 ## Shown in DESTROYED BY when nothing killed Nick (a run abandoned into a game over, say).
 const NO_KILLER_TEXT := "-"
@@ -19,6 +20,8 @@ const DEMO_SUB_TEXT := "Karen is recalling the drone.\nDemo run — nothing bank
 @onready var summary_label: Label = $Root/CenterBox/RunSummaryLabel
 @onready var sub_label: Label = $Root/CenterBox/SubLabel
 @onready var stats_grid: GridContainer = $Root/CenterBox/StatsGrid
+## AA-U4 (D50): the demo call to action under the stats grid (demo runs only).
+@onready var cta_label: Label = $Root/CenterBox/DemoCtaLabel
 
 ## Scene-change hook (path) -> void; a seam so tests can observe navigation.
 var change_scene: Callable = _change_scene_to
@@ -29,6 +32,8 @@ func _ready() -> void:
 	var demo: bool = GameManager.demo_mode
 	# Q3: a demo game over offers RETRY first (same loadout), then the title.
 	retry_button.visible = demo
+	cta_label.visible = demo
+	cta_label.text = RunResultsScreen.thanks_text()
 	if demo:
 		return_button.text = DEMO_RETURN_TEXT
 		sub_label.text = DEMO_SUB_TEXT

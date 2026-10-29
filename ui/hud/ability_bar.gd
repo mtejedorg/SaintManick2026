@@ -3,14 +3,15 @@ extends VBoxContainer
 ## GDD §6.1: "Ability Bar. Occupies the old stamina slot." Q8: the meter is a HudPanel frame
 ## holding an HBoxContainer of SEGMENTS themed cells (the battery's pattern, so it scales with
 ## the cluster's width) and one 18 px "BASS DROP" caption that lights while Bass Drop is armed.
-## Lit cells are cyan HudSegment; when the meter is full they flicker HudSegment / white
-## HudSegmentHot on every primary beat, and hold HudSegmentHot while Bass Drop is armed.
+## AA-U3 (D49): the ability meter is AMBER (1.0, 0.78, 0.15) -- HP and shield stay cyan. Lit
+## cells are amber HudSegmentAmber, the empty track HudSegmentAmberEmpty; when the meter is
+## full they flicker amber / white HudSegmentHot on every primary beat, and hold
+## HudSegmentHot while Bass Drop is armed. The caption is the HudCaptionAmber variation.
 
 const SEGMENTS := 10
-const SEGMENT_LIT := &"HudSegment"
-const SEGMENT_EMPTY := &"HudSegmentEmpty"
+const SEGMENT_LIT := &"HudSegmentAmber"
+const SEGMENT_EMPTY := &"HudSegmentAmberEmpty"
 const SEGMENT_HOT := &"HudSegmentHot"
-const CAPTION_DIM := Color(0.55, 0.78, 0.82, 0.55)
 const CAPTION_LIT := Color(1.0, 1.0, 1.0, 1.0)
 
 @onready var segments: HBoxContainer = $Frame/Segments
@@ -68,4 +69,8 @@ func _refresh() -> void:
 			cell.theme_type_variation = SEGMENT_EMPTY
 		else:
 			cell.theme_type_variation = SEGMENT_HOT if hot else SEGMENT_LIT
-	caption.add_theme_color_override("font_color", CAPTION_LIT if _bass_drop_armed else CAPTION_DIM)
+	# Dim: the HudCaptionAmber colour; armed: a white runtime override (state, not scene data).
+	if _bass_drop_armed:
+		caption.add_theme_color_override("font_color", CAPTION_LIT)
+	else:
+		caption.remove_theme_color_override("font_color")

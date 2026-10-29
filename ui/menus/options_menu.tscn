@@ -140,6 +140,11 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "HUD SIZE: 100 %"
 
+[node name="GraphicsButton" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "GRAPHICS: MEDIUM"
+
 [node name="BackButton" type="Button" parent="Panel/VBox"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2

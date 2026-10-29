@@ -458,10 +458,11 @@ const r1=n=>(Math.round(n*10)/10).toFixed(1);
 const r2=n=>(Math.round(n*100)/100).toFixed(2);
 
 // ---- enemy archetypes: values mirror characters/enemies/*/*_stats.tres ----
-const ARCH_KEYS=["runner","bruiser","sniper","enforcer","headliner"];
-const ARCH_TAG={runner:"R",bruiser:"B",sniper:"S",enforcer:"E",headliner:"H"};
+const ARCH_KEYS=["runner","detonator","bruiser","sniper","enforcer","headliner"];
+const ARCH_TAG={runner:"R",detonator:"D",bruiser:"B",sniper:"S",enforcer:"E",headliner:"H"};
 const ARCH_DEF={
   runner:   {name:"Runner",              hp:30,   shield:0,  dmg:8,  beats:3, scrap:8,    cells:0,  cores:0, src:"runner/runner_stats.tres; 3-beat telegraph/active/recovery (runner.gd _on_beat)"},
+  detonator:{name:"Detonator",           hp:24,   shield:0,  dmg:18, beats:2, scrap:12,   cells:0,  cores:0, src:"detonator/detonator_stats.tres; 2-beat fuse at 3 m, 2.5 m burst hurts Nick AND enemies (detonator.gd)"},
   bruiser:  {name:"Bruiser",             hp:90,   shield:80, dmg:20, beats:4, scrap:50,   cells:0,  cores:0, src:"bruiser/bruiser_stats.tres; downbeat-gated, 1 attack per measure (bruiser.gd)"},
   sniper:   {name:"Sniper",              hp:24,   shield:0,  dmg:18, beats:4, scrap:25,   cells:0,  cores:0, src:"sniper/sniper_stats.tres; 4-beat aim/lock/fire (sniper.gd)"},
   enforcer: {name:"Enforcer (mini-boss)",hp:900,  shield:0,  dmg:22, beats:4, scrap:300,  cells:15, cores:0, src:"enforcer/enforcer_stats.tres; cycle = PLACEHOLDER"},
@@ -475,9 +476,9 @@ const ZONES=[
   {n:1, name:"SECTOR 01 — STREET ENTRANCE", cam:"side",     g:[{runner:1},{runner:1},{runner:1}], bC:0,  bK:0},
   {n:2, name:"SECTOR 02 — PISTON GAUNTLET", cam:"side",     g:[{runner:1},{runner:1},{runner:1}], bC:0,  bK:0},
   {n:3, name:"SECTOR 03 — SECURITY LOCK",   cam:"top-down", g:[{runner:4},{runner:3}],            bC:0,  bK:0},
-  {n:4, name:"SECTOR 04 — SCAFFOLDING",     cam:"side",     g:[{runner:3,bruiser:1,sniper:2}],    bC:0,  bK:0},
-  {n:5, name:"SECTOR 05 — NEON MARKET",     cam:"side",     g:[{runner:3,bruiser:1}],             bC:0,  bK:0},
-  {n:6, name:"SECTOR 06 — PLAZA BRAWL",     cam:"top-down", g:[{runner:8,bruiser:2},{sniper:3}],  bC:0,  bK:0},
+  {n:4, name:"SECTOR 04 — SCAFFOLDING",     cam:"side",     g:[{runner:4,sniper:2}],             bC:0,  bK:0},
+  {n:5, name:"SECTOR 05 — NEON MARKET",     cam:"side",     g:[{runner:1,detonator:2,bruiser:1}],  bC:0,  bK:0},
+  {n:6, name:"SECTOR 06 — PLAZA BRAWL",     cam:"top-down", g:[{runner:6,detonator:2,bruiser:2},{sniper:3}], bC:0,  bK:0},
   {n:7, name:"SECTOR 07 — ENFORCER",        cam:"side",     g:[{runner:3},{enforcer:1}],          bC:0,  bK:0},
   {n:8, name:"SECTOR 08 — ESCAPE",          cam:"side",     g:[{runner:1},{runner:1}],            bC:10, bK:0},
   {n:9, name:"SECTOR 09 — ELEVATOR",        cam:"side",     g:[{runner:3},{bruiser:2,runner:2}],  bC:10, bK:0},

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/enemies/enemy_stats.gd" id="1_xxx"]
+
+[resource]
+script = ExtResource("1_xxx")
+max_health = 24.0
+damage = 18.0
+speed = 4.0
+scrap = 12
+knockback = 8.0
+stun = 0.5
+fuse_trigger_range = 3.0
+fuse_beats = 2
+blast_radius = 2.5

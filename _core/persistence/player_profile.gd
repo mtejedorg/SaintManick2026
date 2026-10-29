@@ -47,6 +47,9 @@ const SMALL_WINDOW_HEIGHT: float = 900.0
 const SMALL_WINDOW_HUD_SCALE: float = 1.25
 @export var hud_scale: float = 1.0
 @export var hud_scale_chosen: bool = false
+## AA-U6 (D39): the GRAPHICS preset ("high" / "medium" / "low"), applied through
+## GraphicsSettings.apply(preset) at load and on change. Read via GameManager.graphics_preset().
+@export var graphics_preset: String = "medium"
 
 ## The HUD scale that applies in a window `window_height` px high.
 func effective_hud_scale(window_height: float) -> float:

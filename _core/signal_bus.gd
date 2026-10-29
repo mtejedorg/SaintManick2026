@@ -53,6 +53,8 @@ signal enemy_telegraphed(enemy: Node3D)
 ## P7: a HealthComponent shield was knocked from > 0 to 0 by a hit (the Bruiser's 80, Nick's
 ## own). VFX bursts steel sparks at `position` with a shake; AudioManager plays shield_break.
 signal shield_broken(position: Vector3)
+## AA-M3 (D46): Nick walked over a Repair Cell and restored `healed` HP at `position` (HUD/VFX listen).
+signal repair_cell_collected(position: Vector3, healed: float)
 ## P10: a brief full-screen white flash (ComboFlash plays it): peak alpha, fade seconds.
 signal screen_flash_requested(alpha: float, duration: float)
 

@@ -28,6 +28,9 @@ var is_invincible: bool:
 var _iframes: bool = false
 ## I2: post-respawn grace, owned by GameManager (grant_respawn_grace). Dodges never touch it.
 var grace_invincible: bool = false
+## AA-M1 (D43): damage dealt to this body is multiplied by this (Nick's Battery Ram recovery window
+## sets 1.25). 1.0 = off.
+var damage_taken_multiplier: float = 1.0
 
 func _ready() -> void:
 	current_health = max_health
@@ -43,7 +46,8 @@ func _process(delta: float) -> void:
 			SignalBus.player_shield_changed.emit(current_shield, max_shield)
 			GameManager.current_shield = current_shield
 
-func take_damage(damage_info: DamageInfo) -> void:
+## amount_multiplier scales this one hit (a hurtbox passes the Launcher's airborne bonus).
+func take_damage(damage_info: DamageInfo, amount_multiplier: float = 1.0) -> void:
 	if grace_invincible:
 		return
 	if _iframes and not damage_info.ignores_iframes:
@@ -55,7 +59,7 @@ func take_damage(damage_info: DamageInfo) -> void:
 	# Reset shield regen timer
 	regen_timer = shield_regen_delay
 	
-	var dmg_amount: float = damage_info.amount
+	var dmg_amount: float = damage_info.amount * amount_multiplier * damage_taken_multiplier
 	var shield_before := current_shield
 	
 	if damage_info.is_shield_breaker:
@@ -103,3 +107,18 @@ func take_damage(damage_info: DamageInfo) -> void:
 			# flush (area_entered), and the respawn listeners flip monitoring/collision.
 			# K11: the 0.9 s death beat runs first, then respawn_or_game_over.
 			GameManager.begin_death_beat.call_deferred()
+
+## AA-M3 (D46): the one heal path (Repair Cell). Restores up to max_health, never above it; a dead
+## body is not healed. Returns the HP actually restored. The player mirrors it to the HUD bus
+## and GameManager exactly like take_damage does.
+func heal(amount: float) -> float:
+	if amount <= 0.0 or current_health <= 0.0 or current_health >= max_health:
+		return 0.0
+	var before := current_health
+	current_health = minf(max_health, current_health + amount)
+	var restored := current_health - before
+	health_changed.emit(current_health, max_health)
+	if is_player:
+		SignalBus.player_health_changed.emit(current_health, max_health)
+		GameManager.current_hp = current_health
+	return restored

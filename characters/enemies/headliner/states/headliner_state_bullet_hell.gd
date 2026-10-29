@@ -8,6 +8,10 @@ extends HeadlinerState
 
 var beat_counter: int = 0
 
+## AA-M2 (D45): a beat-aligned dodge (SignalBus.beat_dodge_landed) fast-forwards the storm's
+## overheat timer by this many beats -- reward only, Battery Ram / Bass Drop still break it as before.
+@export var dodge_shortcut_beats: int = 3
+
 ## H4: phase cues for the zone-card banner (SignalBus.banner_requested).
 const STORM_BANNER := "PROJECTION STORM — SURVIVE"
 const STORM_BANNER_HOLD := 2.0
@@ -31,8 +35,12 @@ func enter() -> void:
 	beat_counter = 0
 	_update_bubble_tint()
 	SignalBus.banner_requested.emit(STORM_BANNER, STORM_BANNER_HOLD)
+	if not SignalBus.beat_dodge_landed.is_connected(_on_beat_dodge_landed):
+		SignalBus.beat_dodge_landed.connect(_on_beat_dodge_landed)
 
 func exit() -> void:
+	if SignalBus.beat_dodge_landed.is_connected(_on_beat_dodge_landed):
+		SignalBus.beat_dodge_landed.disconnect(_on_beat_dodge_landed)
 	# J14: the storm ends with the phase (shield broken or overheated) -- no bullet outlives it.
 	if boss.pool:
 		boss.pool.release_all()
@@ -100,6 +108,16 @@ func on_beat(layer: String, beat_index: int) -> void:
 			# Aimed pattern
 			if boss.emitter and boss.player:
 				boss.emitter.fire_aimed(8.0, 10.0, boss.player.global_position)
+
+## AA-M2: the storm shortcut. Overheats the shield when the fast-forward runs the counter out.
+func _on_beat_dodge_landed() -> void:
+	if state_machine.current_state != self:
+		return
+	beat_counter += dodge_shortcut_beats
+	if beat_counter >= max_beats:
+		_overheat_shield()
+		return
+	_update_bubble_tint()
 
 func on_shield_broken() -> void:
 	state_machine.transition_to("StateEnraged")

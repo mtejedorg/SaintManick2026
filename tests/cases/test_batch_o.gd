@@ -123,7 +123,7 @@ func test_o2_title_has_four_buttons_in_order_and_start_demo_focused() -> void:
 		var next: Button = buttons[(i + 1) % buttons.size()]
 		assert_eq(buttons[i].get_node(buttons[i].focus_neighbor_bottom), next, "Focus chain runs top -> bottom (%d)" % i)
 	var sub: Label = title.get_node("Root/ButtonContainer/StartRunGroup/StartRunSubLabel")
-	assert_eq(String(sub.theme_type_variation), "DimLabel", "The START RUN sub-label is a DimLabel")
+	assert_eq(String(sub.theme_type_variation), "DimLabelSmall", "The START RUN sub-label is a DimLabelSmall (AA-U1: it sits in the gap under the button)")
 	assert_eq(sub.text, "LEVEL ONE — IN PRODUCTION", "Q1: one short line naming Level One")
 	assert_eq(sub.autowrap_mode, TextServer.AUTOWRAP_OFF, "...on one line")
 	var footer: Label = title.get_node("Root/FooterLabel")

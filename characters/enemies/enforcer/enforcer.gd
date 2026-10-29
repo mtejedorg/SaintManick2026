@@ -17,6 +17,8 @@ var combat_comp: Node = null
 ## U2: the strike footprint on the floor; U3: the reactive shield bubble (per-instance materials).
 const TelegraphZoneScript := preload("res://vfx/telegraph_zone.gd")
 const ShieldBubbleFxScript := preload("res://vfx/shield_bubble_fx.gd")
+## AA-M3 (D46): the pooled pickup this kill drops.
+const RepairCellScript := preload("res://characters/shared/repair_cell.gd")
 var telegraph_zone: Node3D = null
 var _shield_fx = null
 
@@ -186,6 +188,7 @@ func _on_died() -> void:
 	if stats.cells > 0:
 		GameManager.add_cells(stats.cells)
 	SignalBus.enemy_died.emit(global_position if is_inside_tree() else Vector3.ZERO)
+	RepairCellScript.drop_at(self) # AA-M3 (D46): one Repair Cell
 	SignalBus.miniboss_defeated.emit()
 	SignalBus.boss_died.emit()
 	SignalBus.screen_flash_requested.emit(KILL_FLASH_ALPHA, KILL_FLASH_SECONDS) # V6

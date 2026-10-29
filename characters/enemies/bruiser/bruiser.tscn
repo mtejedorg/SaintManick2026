@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://characters/enemies/bruiser/bruiser.gd" id="1_xxx"]
 [ext_resource type="Script" path="res://_core/components/health_component.gd" id="2_xxx"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://_core/components/hitbox_3d.gd" id="4_xxx"]
 [ext_resource type="PackedScene" path="res://characters/shared/enemy_body_visual.tscn" id="5_visual"]
 [ext_resource type="Script" path="res://characters/shared/enemy_animator.gd" id="6_animator"]
+[ext_resource type="Script" path="res://characters/enemies/bruiser/bruiser_health_bar.gd" id="7_healthbar"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bruiser"]
 radius = 0.8
@@ -49,6 +50,26 @@ size = Vector3(0.3776, 0.0088, 0.024)
 
 [sub_resource type="BoxMesh" id="BoxMesh_shield_bar_v"]
 size = Vector3(0.0088, 0.48, 0.024)
+
+[sub_resource type="QuadMesh" id="QuadMesh_bar_hp"]
+size = Vector2(1.2, 0.06)
+
+[sub_resource type="QuadMesh" id="QuadMesh_bar_shield"]
+size = Vector2(1.2, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bar_hp"]
+resource_name = "bruiser_bar_hp_magenta"
+transparency = 1
+shading_mode = 0
+albedo_color = Color(2, 0, 1.33333, 1)
+billboard_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bar_shield"]
+resource_name = "bruiser_bar_shield_steel"
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1.6, 1.8, 2, 1)
+billboard_mode = 1
 
 [node name="Bruiser" type="CharacterBody3D"]
 collision_layer = 4
@@ -164,3 +185,16 @@ transform = Transform3D(0.38488, -0.61256, 0.69039, -0.89139, -0.05269, 0.45017,
 cast_shadow = 0
 mesh = SubResource("BoxMesh_shield_bar_v")
 surface_material_override/0 = SubResource("StandardMaterial3D_edge_magenta")
+
+[node name="HealthBar" type="Node3D" parent="."]
+script = ExtResource("7_healthbar")
+
+[node name="HpQuad" type="MeshInstance3D" parent="HealthBar"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bar_hp")
+material_override = SubResource("StandardMaterial3D_bar_hp")
+
+[node name="ShieldQuad" type="MeshInstance3D" parent="HealthBar"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bar_shield")
+material_override = SubResource("StandardMaterial3D_bar_shield")

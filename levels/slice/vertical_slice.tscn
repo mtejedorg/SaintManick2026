@@ -1,13 +1,15 @@
-[gd_scene load_steps=105 format=3]
+[gd_scene load_steps=109 format=3]
 
 [ext_resource type="Script" path="res://vfx/vfx_manager.gd" id="30_vfx_manager"]
 [ext_resource type="PackedScene" path="res://vfx/combo_flash.tscn" id="31_combo_flash"]
 [ext_resource type="PackedScene" path="res://ui/vcr/vcr_overlay.tscn" id="34_vcr_overlay"]
 [ext_resource type="Script" path="res://levels/components/stage_light.gd" id="35_stage_light"]
+[ext_resource type="Script" path="res://levels/components/spot_swing.gd" id="75_spot_swing"]
 
 [ext_resource type="PackedScene" path="res://characters/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://characters/player/drone_camera.tscn" id="2_camera"]
 [ext_resource type="PackedScene" path="res://characters/enemies/runner/runner.tscn" id="3_runner"]
+[ext_resource type="PackedScene" path="res://characters/enemies/detonator/detonator.tscn" id="76_detonator"]
 [ext_resource type="PackedScene" path="res://characters/enemies/bruiser/bruiser.tscn" id="4_bruiser"]
 [ext_resource type="PackedScene" path="res://characters/enemies/sniper/sniper.tscn" id="5_sniper"]
 [ext_resource type="PackedScene" path="res://characters/enemies/enforcer/enforcer.tscn" id="6_enforcer"]
@@ -98,7 +100,7 @@ entry = "beam"
 
 [sub_resource type="Resource" id="Resource_z6_w1"]
 script = ExtResource("8_wave_def")
-enemies = Array[PackedScene]([ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("4_bruiser"), ExtResource("4_bruiser")])
+enemies = Array[PackedScene]([ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("76_detonator"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("76_detonator"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("4_bruiser"), ExtResource("4_bruiser")])
 entry = "beam"
 
 ; --- Collision Shapes ---
@@ -188,7 +190,7 @@ size = Vector3(2, 4, 8)
 
 [sub_resource type="Resource" id="Resource_z4_w1"]
 script = ExtResource("8_wave_def")
-enemies = Array[PackedScene]([ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("4_bruiser"), ExtResource("5_sniper"), ExtResource("5_sniper")])
+enemies = Array[PackedScene]([ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("5_sniper"), ExtResource("5_sniper")])
 spawn_markers = Array[String](["", "", "", "", "SniperSpawnPoint1", "SniperSpawnPoint2"])
 blocking = Array[bool]([true, true, true, true, false, false])
 
@@ -197,7 +199,7 @@ size = Vector3(6, 4, 5)
 
 [sub_resource type="Resource" id="Resource_z5_w1"]
 script = ExtResource("8_wave_def")
-enemies = Array[PackedScene]([ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("3_runner"), ExtResource("4_bruiser")])
+enemies = Array[PackedScene]([ExtResource("3_runner"), ExtResource("76_detonator"), ExtResource("76_detonator"), ExtResource("4_bruiser")])
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_z5_trig"]
 size = Vector3(6, 4, 5)
@@ -327,6 +329,14 @@ sun_angle_max = 0.0
 [sub_resource type="Sky" id="Sky_void"]
 sky_material = SubResource("ProceduralSkyMaterial_void")
 
+[sub_resource type="FogMaterial" id="FogMaterial_z10_cyan"]
+density = 0.15
+albedo = Color(0, 0.85, 1, 1)
+
+[sub_resource type="FogMaterial" id="FogMaterial_z10_magenta"]
+density = 0.15
+albedo = Color(1, 0, 0.666667, 1)
+
 [sub_resource type="Environment" id="Environment_glow"]
 background_mode = 2
 background_color = Color(0.02, 0.02, 0.05, 1)
@@ -352,9 +362,11 @@ ssil_enabled = true
 ssil_radius = 4.0
 ssil_intensity = 1.0
 glow_enabled = true
+glow_levels/1 = 1.0
+glow_levels/2 = 1.0
 glow_intensity = 0.8
 glow_strength = 1.0
-glow_bloom = 0.0
+glow_bloom = 0.03
 glow_blend_mode = 1
 glow_hdr_threshold = 1.0
 glow_hdr_scale = 2.0
@@ -362,6 +374,7 @@ volumetric_fog_enabled = true
 volumetric_fog_density = 0.02
 volumetric_fog_albedo = Color(0.227451, 0.141176, 0.0627451, 1)
 volumetric_fog_emission = Color(0.0227451, 0.0141176, 0.00627451, 1)
+volumetric_fog_gi_inject = 0.5
 volumetric_fog_anisotropy = 0.4
 volumetric_fog_length = 48.0
 volumetric_fog_temporal_reprojection_enabled = true
@@ -424,12 +437,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 6, -42)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1StripSign1" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.64, 12, -36.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("54_trim_sodium")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 10.0, -55)
@@ -443,18 +458,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 9, -55)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2Strip2" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 17, -55)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2StripSign2" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.92, 24, -48.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower3" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 7.0, -48)
@@ -468,12 +486,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 8, -48)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower3Strip2" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 15, -48)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 11.0, -58)
@@ -487,18 +507,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.52, 10, -51.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4Strip2" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 19, -58)
 size = Vector3(16.2, 0.15, 12.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4Strip3" type="CSGBox3D" parent="Skyline_Z1_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 26, -58)
 size = Vector3(16.2, 0.15, 12.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Skyline_Z7_9" type="Node3D" parent="."]
 
@@ -514,24 +537,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252, 2, -50)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1StripSign1" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 248.08, 10, -43.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("54_trim_sodium")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1Strip3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252, 18, -50)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1Strip4" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252, 26, -50)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 285, 16.0, -62)
@@ -545,30 +572,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 289.48, 0, -54.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2Strip2" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 285, 9, -62)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2Strip3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 285, 18, -62)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2StripSign3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280.52, 27, -54.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2Strip5" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 285, 36, -62)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322, 8.0, -48)
@@ -582,24 +614,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322, 0, -48)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower3Strip2" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322, 8, -48)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower3Strip3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322, 16, -48)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower3Strip4" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322, 22, -48)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, 15.0, -68)
@@ -613,30 +649,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, -2, -68)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4Strip2" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, 8, -68)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4Strip3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, 18, -68)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4Strip4" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, 28, -68)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower4Strip5" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, 36, -68)
 size = Vector3(16.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower5" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388, 12.0, -66)
@@ -650,24 +691,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388, 0, -66)
 size = Vector3(56.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower5Strip2" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388, 10, -66)
 size = Vector3(56.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower5Strip3" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388, 20, -66)
 size = Vector3(56.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower5Strip4" type="CSGBox3D" parent="Skyline_Z7_9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 388, 30, -66)
 size = Vector3(56.2, 0.15, 14.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Skyline_Z10" type="Node3D" parent="."]
 
@@ -683,24 +728,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418, 10, -30)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1StripSign1" type="CSGBox3D" parent="Skyline_Z10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 414.64, 20, -24.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("54_trim_sodium")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1Strip3" type="CSGBox3D" parent="Skyline_Z10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418, 30, -30)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower1Strip4" type="CSGBox3D" parent="Skyline_Z10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418, 40, -30)
 size = Vector3(12.2, 0.15, 10.2)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2" type="CSGBox3D" parent="Skyline_Z10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436, 19.0, -34)
@@ -714,18 +763,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 439.92, 12, -27.88)
 size = Vector3(0.9, 7, 0.15)
 material = ExtResource("52_trim_cyan")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2Strip2" type="CSGBox3D" parent="Skyline_Z10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436, 22, -34)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Tower2Strip3" type="CSGBox3D" parent="Skyline_Z10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436, 32, -34)
 size = Vector3(14.2, 0.15, 12.2)
 material = ExtResource("53_trim_magenta")
 cast_shadow = 0
+gi_mode = 0
 
 [node name="Skyline_Z1_2_Far" type="Node3D" parent="."]
 transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, -90)
@@ -1717,11 +1769,13 @@ shape = SubResource("BoxShape3D_kill_wall")
 visible = false
 mesh = SubResource("BoxMesh_killwall")
 surface_material_override/0 = SubResource("StandardMaterial3D_killwall")
+gi_mode = 0
 
 [node name="HotCore" type="MeshInstance3D" parent="EscapeSequence/EscapeKillWall"]
 visible = false
 mesh = SubResource("BoxMesh_killwall_core")
 surface_material_override/0 = SubResource("StandardMaterial3D_killwall_core")
+gi_mode = 0
 
 [node name="EscapeEndTrigger" type="Area3D" parent="EscapeSequence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398, -4, 0)
@@ -2474,16 +2528,16 @@ downbeat_energy_boost = 1.5
 palette = Array[Color]([Color(1, 0.352941, 0, 1)])
 
 [node name="Z3_Light" type="OmniLight3D" parent="ZoneLights"]
-light_volumetric_fog_energy = 2.5
+light_volumetric_fog_energy = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 8, 0)
-light_color = Color(1, 0.164706, 0.101961, 1)
-light_energy = 2.5
+light_color = Color(0.55, 0.75, 0.8, 1)
+light_energy = 1.8
 omni_range = 24
 script = ExtResource("35_stage_light")
-base_energy = 2
-beat_energy_boost = 1
-downbeat_energy_boost = 2
-palette = Array[Color]([Color(1, 0.352941, 0, 1), Color(1, 0.164706, 0.101961, 1)])
+base_energy = 1.6
+beat_energy_boost = 0.8
+downbeat_energy_boost = 1.6
+palette = Array[Color]([Color(0.55, 0.75, 0.8, 1), Color(1, 0.55, 0.2, 1)])
 
 [node name="Z4_Light" type="OmniLight3D" parent="ZoneLights"]
 light_volumetric_fog_energy = 2.5
@@ -4159,20 +4213,37 @@ sides = 10
 material = ExtResource("51_wall_dark")
 
 [node name="Z10_SpotL" type="SpotLight3D" parent="Z10_Dressing/Truss"]
+script = ExtResource("75_spot_swing")
 transform = Transform3D(-0.287348, -0.0913252, -0.953463, 0, 0.995444, -0.0953463, 0.957826, -0.0273975, -0.286039, -10, -7, 3)
 light_color = Color(0, 0.94902, 1, 1)
 light_energy = 6.0
-light_volumetric_fog_energy = 4.0
+light_volumetric_fog_energy = 2.0
 spot_range = 32.0
-spot_angle = 16.0
+spot_angle = 28.0
+shadow_enabled = true
 
 [node name="Z10_SpotR" type="SpotLight3D" parent="Z10_Dressing/Truss"]
+script = ExtResource("75_spot_swing")
 transform = Transform3D(-0.287348, 0.0913252, 0.953463, 0, 0.995444, -0.0953463, -0.957826, -0.0273975, -0.286039, 10, -7, 3)
 light_color = Color(1, 0, 0.666667, 1)
 light_energy = 6.0
-light_volumetric_fog_energy = 4.0
+light_volumetric_fog_energy = 2.0
 spot_range = 32.0
-spot_angle = 16.0
+spot_angle = 28.0
+shadow_enabled = true
+swing_direction = -1.0
+
+[node name="Z10_FogVolumeCyan" type="FogVolume" parent="Z10_Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418, 16, -5)
+size = Vector3(12, 9, 4)
+shape = 3
+material = SubResource("FogMaterial_z10_cyan")
+
+[node name="Z10_FogVolumeMagenta" type="FogVolume" parent="Z10_Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 432, 16, -5)
+size = Vector3(12, 9, 4)
+shape = 3
+material = SubResource("FogMaterial_z10_magenta")
 
 
 [connection signal="body_entered" from="Zone10_Trigger" to="Headliner" method="activate_boss"]

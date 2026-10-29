@@ -24,3 +24,20 @@ extends Resource
 ## Ability meter cost to perform this route's finishing hit. 0 = free (all current routes
 ## are free basic inputs per GDD §3.3 — reserved for future paid routes).
 @export var meter_cost: float = 0.0
+
+@export_group("Route identity (AA-M1, D43)")
+## Sweeper: ability meter gained for every enemy this finisher hits beyond the first (0 = off).
+@export var meter_per_extra_target: float = 0.0
+## Launcher: how long (s) a launched target stays airborne_vulnerable, and what the next hit on
+## it multiplies by (0 / 1.0 = off). The flag lives on EnemyCombatComponent, cleared on landing.
+@export var launch_vulnerable_seconds: float = 0.0
+@export var launch_vulnerable_multiplier: float = 1.0
+## Tri-Cut: the only route whose hits (every hit of its chain, a whiff included) can be cancelled
+## into a dash/roll for free anywhere in their recovery.
+@export var free_cancel_any_hit: bool = false
+## Battery Ram commits: no free dodge cancel after its finisher, and the last
+## commit_recovery_seconds of the finisher are a vulnerable window (Nick takes
+## commit_vulnerability_multiplier x damage, low rim cue). 0 / 1.0 = off.
+@export var commits: bool = false
+@export var commit_recovery_seconds: float = 0.0
+@export var commit_vulnerability_multiplier: float = 1.0

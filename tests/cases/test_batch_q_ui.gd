@@ -218,7 +218,7 @@ func test_q3_demo_results_play_again_and_thanks() -> void:
 	screen.change_scene = _record
 	assert_eq(screen.primary_button(), screen.play_again_button, "PLAY AGAIN is the demo's primary")
 	assert_true(screen.demo_thanks_label.visible, "One thank-you line")
-	assert_eq(screen.demo_thanks_label.text, "THANKS FOR PLAYING THE DEMO", "...with no CTA until the owner supplies one")
+	assert_eq(screen.demo_thanks_label.text, "THANKS FOR PLAYING THE DEMO — WISHLIST / FEEDBACK:", "...one line (AA-U4: the CTA text, no URL until the owner supplies one)")
 	assert_eq(String(screen.demo_thanks_label.theme_type_variation), "DimLabel")
 	screen._on_play_again()
 	assert_eq(_requested, [SLICE_SCENE] as Array[String], "PLAY AGAIN starts the slice again")
@@ -327,7 +327,9 @@ func test_q4_options_rows_exist_and_cycle() -> void:
 	assert_eq(om.get_node("Panel/VBox/FullscreenToggle").get_node(om.get_node("Panel/VBox/FullscreenToggle").focus_neighbor_bottom), shake, "Gamepad: FULLSCREEN -> SHAKE")
 	var hud_size: Button = om.get_node("Panel/VBox/HudSizeButton")
 	assert_eq(flash.get_node(flash.focus_neighbor_bottom), hud_size, "...-> REDUCE FLASHES -> HUD SIZE (V11)")
-	assert_eq(hud_size.get_node(hud_size.focus_neighbor_bottom), back, "...-> HUD SIZE -> BACK")
+	var graphics: Button = om.get_node("Panel/VBox/GraphicsButton")
+	assert_eq(hud_size.get_node(hud_size.focus_neighbor_bottom), graphics, "...-> HUD SIZE -> GRAPHICS (AA-U6)")
+	assert_eq(graphics.get_node(graphics.focus_neighbor_bottom), back, "...-> GRAPHICS -> BACK")
 
 func test_q4_theme_styles_the_sliders() -> void:
 	var theme: Theme = load(THEME_PATH)

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=40 format=3]
+[gd_resource type="Theme" load_steps=42 format=3]
 
 [ext_resource type="FontFile" uid="uid://44lt8o1swa0x" path="res://assets/fonts/Orbitron-Variable.ttf" id="1_orbitron"]
 [ext_resource type="FontFile" uid="uid://mnxte31sy64y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_mono"]
@@ -215,6 +215,12 @@ bg_color = Color(0.549, 0.961, 1, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_segment_hot"]
 bg_color = Color(1, 1, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_segment_amber"]
+bg_color = Color(1, 0.78, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_segment_amber_empty"]
+bg_color = Color(1, 0.78, 0.15, 0.13)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider"]
 content_margin_top = 3.0
 content_margin_bottom = 3.0
@@ -356,6 +362,10 @@ HudSegmentDanger/base_type = &"Panel"
 HudSegmentDanger/styles/panel = SubResource("StyleBoxFlat_hud_segment_danger")
 HudSegmentHot/base_type = &"Panel"
 HudSegmentHot/styles/panel = SubResource("StyleBoxFlat_hud_segment_hot")
+HudSegmentAmber/base_type = &"Panel"
+HudSegmentAmber/styles/panel = SubResource("StyleBoxFlat_hud_segment_amber")
+HudSegmentAmberEmpty/base_type = &"Panel"
+HudSegmentAmberEmpty/styles/panel = SubResource("StyleBoxFlat_hud_segment_amber_empty")
 HudSegmentGap/base_type = &"Panel"
 HudSegmentGap/styles/panel = SubResource("StyleBoxFlat_hud_segment_gap")
 HudTick/base_type = &"Panel"
@@ -447,6 +457,8 @@ HudZoneTag/constants/shadow_offset_x = 1
 HudZoneTag/constants/shadow_offset_y = 1
 HudCaption/base_type = &"HudScale"
 HudCaption/font_sizes/font_size = 18
+HudCaptionAmber/base_type = &"HudCaption"
+HudCaptionAmber/colors/font_color = Color(1, 0.78, 0.15, 0.7)
 HudBossPanel/base_type = &"PanelContainer"
 HudBossPanel/styles/panel = SubResource("StyleBoxFlat_hud_boss_panel")
 HudBossName/base_type = &"HeadingLabel"

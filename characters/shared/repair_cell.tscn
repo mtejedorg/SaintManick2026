@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://characters/shared/repair_cell.gd" id="1_cell"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cell"]
+radius = 0.9
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cell"]
+radius = 0.16
+height = 0.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cell"]
+resource_name = "repair_cell_cyan"
+shading_mode = 0
+albedo_color = Color(0, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0, 0.85, 1, 1)
+emission_energy_multiplier = 3.0
+
+[node name="RepairCell" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_cell")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_cell")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_cell")
+surface_material_override/0 = SubResource("StandardMaterial3D_cell")

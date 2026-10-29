@@ -52,6 +52,14 @@ var pending_hurt: DamageInfo = null
 ## shield-absorbed hit). StateAttack resets it on every new hit; the free dodge cancel
 ## waits for it.
 var hit_connected: bool = false
+## AA-M1 (D43): Nick is inside a committing finisher's vulnerable recovery (StateAttack sets it);
+## HealthComponent.damage_taken_multiplier carries the number.
+var commit_vulnerable: bool = false
+## AA-M1: one id per swing (StateAttack stamps it on the hit's DamageInfo); _on_player_hit_landed
+## counts the distinct targets of the current swing with it.
+var _swing_counter: int = 0
+var _swing_id: int = -1
+var _swing_hits: int = 0
 ## K11 (D20): true during the death beat -- no press is recorded and movement input reads
 ## zero until the respawn (StateDead holds the death clip meanwhile).
 var input_locked: bool = false
@@ -127,6 +135,9 @@ const DAMAGE_FLASH_SECONDS := 0.15
 ## F6: rim while invincible (dash/roll i-frames, respawn grace): pale cyan, dimmed.
 const INVINCIBLE_RIM_COLOR := Color(0.6, 1.0, 1.0)
 const INVINCIBLE_RIM_STRENGTH := 2.0
+## AA-M1 (D43): the low rim while a committing finisher (Battery Ram) leaves Nick open -- the same
+## blue the vulnerable enemies show (CharacterVisual.VULNERABLE_RIM_COLOR), dimmed.
+const COMMIT_RIM_STRENGTH := 2.0
 ## F6: below this HP fraction the rim pulses toward magenta on every primary beat.
 const LOW_HP_FRACTION := 0.25
 const LOW_HP_PULSE_COLOR := Color(1.0, 0.0, 0.666667)
@@ -215,7 +226,14 @@ func _on_player_hit_landed(dmg_info: DamageInfo) -> void:
 	if dmg_info.source == self and not dmg_info.is_ability_hit:
 		hit_connected = true
 		var is_heavy_hit = dmg_info.amount >= DamageInfo.HEAVY_THRESHOLD
-		add_ability_meter(meter_per_heavy_hit if is_heavy_hit else meter_per_light_hit)
+		add_hit_meter(meter_per_heavy_hit if is_heavy_hit else meter_per_light_hit)
+		# AA-M1 (Sweeper): every enemy this swing hits beyond the first pays extra meter.
+		if dmg_info.swing_id != _swing_id:
+			_swing_id = dmg_info.swing_id
+			_swing_hits = 0
+		_swing_hits += 1
+		if _swing_hits > 1 and dmg_info.meter_per_extra_target > 0.0:
+			add_hit_meter(dmg_info.meter_per_extra_target)
 		_meter_decay_timer = meter_decay_delay
 
 ## K2: a hit absorbed by a boss shield still connected (only Nick's hits emit hit_blocked).
@@ -235,6 +253,36 @@ func _on_player_life_lost(_current_lives: int) -> void:
 func add_ability_meter(amount: float) -> void:
 	ability_meter = clamp(ability_meter + amount, 0.0, MAX_ABILITY_METER)
 	SignalBus.ability_meter_changed.emit(ability_meter, MAX_ABILITY_METER)
+
+## AA-M3 (D46): the combo payoff -- hit-sourced meter gains scale with the running combo
+## (tuning.combo_meter_tier_hits / combo_meter_tier_multipliers: x1.25 at 10 hits, x1.5 at 25).
+## Bass Drop refunds, the beat-dodge reward and the decay use add_ability_meter directly.
+func combo_meter_multiplier() -> float:
+	var count: int = int(combo_component.get("combo_count")) if combo_component else 0
+	var mult := 1.0
+	for i in tuning.combo_meter_tier_hits.size():
+		if count >= tuning.combo_meter_tier_hits[i]:
+			mult = tuning.combo_meter_tier_multipliers[i]
+	return mult
+
+## Meter earned by landing a hit (never a refund / dodge reward): scaled by combo_meter_multiplier().
+func add_hit_meter(amount: float) -> void:
+	add_ability_meter(amount * combo_meter_multiplier())
+
+## AA-M1: a fresh swing id for StateAttack to stamp on a hit's DamageInfo.
+func next_swing_id() -> int:
+	_swing_counter += 1
+	return _swing_counter
+
+## AA-M1 (D43): the committing finisher's open recovery -- damage taken x `multiplier` and the low
+## rim cue while on; off restores 1.0. No-ops when nothing changes.
+func set_commit_vulnerable(on: bool, multiplier: float = 1.0) -> void:
+	var wanted := multiplier if on else 1.0
+	if on == commit_vulnerable and is_equal_approx(health_component.damage_taken_multiplier, wanted):
+		return
+	commit_vulnerable = on
+	health_component.damage_taken_multiplier = wanted
+	_update_rest_rim()
 
 func can_dodge() -> bool:
 	return _dodge_cooldown_timer <= 0.0
@@ -374,6 +422,7 @@ func _on_player_respawned() -> void:
 	if state_machine:
 		state_machine.transition_to("StateIdle")
 	pending_hurt = null
+	set_commit_vulnerable(false)
 	input_locked = false # K11: the death beat is over
 	set_dodge_iframes(false) # K8: never respawn with the enemy-pass mask
 	velocity = Vector3.ZERO
@@ -408,6 +457,7 @@ func _on_died() -> void:
 	consume_jump_buffer()
 	pending_attack_heavy = false
 	pending_hurt = null
+	set_commit_vulnerable(false)
 	# D38 (a): one white flash on the lethal hit (skipped under Reduce Flashes), then the body
 	# dissolves in real time under the death card.
 	if not GameManager.reduce_flashes():
@@ -485,6 +535,8 @@ func _update_rest_rim() -> void:
 	var key := "default"
 	if bass_drop_armed:
 		key = "bass_drop_armed"
+	elif commit_vulnerable:
+		key = "commit_vulnerable"
 	elif health_component.is_invincible:
 		key = "invincible"
 	if key == _rest_rim_key:
@@ -494,6 +546,9 @@ func _update_rest_rim() -> void:
 		"bass_drop_armed":
 			character_visual.update_rim_color(Color.WHITE)
 			character_visual.update_rim_strength(BASS_DROP_ARMED_RIM_STRENGTH)
+		"commit_vulnerable":
+			character_visual.update_rim_color(CharacterVisual.VULNERABLE_RIM_COLOR)
+			character_visual.update_rim_strength(COMMIT_RIM_STRENGTH)
 		"invincible":
 			character_visual.update_rim_color(INVINCIBLE_RIM_COLOR)
 			character_visual.update_rim_strength(INVINCIBLE_RIM_STRENGTH)

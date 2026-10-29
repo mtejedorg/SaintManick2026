@@ -49,7 +49,7 @@ func test_ability_bar_has_empty_track() -> void:
 		return
 	assert_true(frame is PanelContainer, "Frame should be a PanelContainer")
 	assert_eq(frame.theme_type_variation, &"HudPanel", "...drawn as the dark HudPanel even at 0")
-	assert_eq(ability_bar.get_node("Frame/Segments").get_child(0).theme_type_variation, &"HudSegmentEmpty", "An empty meter shows dark cells")
+	assert_eq(ability_bar.get_node("Frame/Segments").get_child(0).theme_type_variation, &"HudSegmentAmberEmpty", "An empty meter shows dark amber cells (AA-U3)")
 
 func test_hud_reflects_ability_meter_changes() -> void:
 	var ability_bar = hud.get_node("SafeArea/MarginContainer/VBoxContainer/LowerRow/AbilityBar")

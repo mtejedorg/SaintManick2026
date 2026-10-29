@@ -14,3 +14,5 @@ hitbox_scale = Vector3(1, 1, 1)
 is_launcher = true
 is_guard_breaking = false
 meter_cost = 0.0
+launch_vulnerable_seconds = 1.5
+launch_vulnerable_multiplier = 1.25

@@ -2,7 +2,8 @@ extends CanvasLayer
 ## Run Results (full clear). Q3: the stats are a two-column grid (dim label left, value right in
 ## Share Tech Mono) fed by GameManager's run stats, plus a rank letter. A demo run gets PLAY
 ## AGAIN (same loadout) as the focused primary and RETURN TO TITLE second, the NOTHING BANKED
-## line and a thank-you line (DEMO_CTA appended once the owner supplies the link).
+## line and the demo call to action (AA-U4 / D50: DEMO_CTA_TEXT, plus DEMO_CTA_URL on its own
+## line once the owner supplies the link; the demo Game Over screen shows the same lines).
 
 const FocusGrace = preload("res://ui/menus/focus_grace.gd")
 const SceneTransition = preload("res://ui/transition/scene_transition.gd")
@@ -11,9 +12,10 @@ const SLICE_SCENE := "res://levels/slice/vertical_slice.tscn"
 
 ## Batch O: a demo run returns to the title and banks nothing.
 const DEMO_RETURN_TEXT := "RETURN TO TITLE"
-const DEMO_THANKS_TEXT := "THANKS FOR PLAYING THE DEMO"
-## Owner-supplied call to action (wishlist link etc.), appended to the thanks line when set.
-const DEMO_CTA := ""
+## AA-U4 (D50): the demo-end call to action. Independent of PlayerProfile. The URL is empty until
+## the owner supplies the link: empty -> the text line only; set -> the URL on a second line.
+const DEMO_CTA_TEXT := "THANKS FOR PLAYING THE DEMO — WISHLIST / FEEDBACK:"
+const DEMO_CTA_URL := ""
 ## Rank from the run time: under 6 min S, under 9 A, under 12 B, else C; a run without a lost
 ## life climbs one tier (capped at S).
 const RANKS := ["S", "A", "B", "C"]
@@ -51,8 +53,9 @@ func _ready() -> void:
 func primary_button() -> Button:
 	return play_again_button if GameManager.demo_mode else continue_button
 
-static func thanks_text() -> String:
-	return DEMO_THANKS_TEXT + ("\n" + DEMO_CTA if DEMO_CTA != "" else "")
+## The CTA as one label's text: the text line, then the URL line when `url` is not empty.
+static func thanks_text(text: String = DEMO_CTA_TEXT, url: String = DEMO_CTA_URL) -> String:
+	return text + ("\n" + url if url != "" else "")
 
 ## "m:ss" (run_time is seconds).
 static func format_time(seconds: float) -> String:

@@ -470,6 +470,10 @@ func reset_dissolve() -> void:
 	if xray_when_occluded and _xray_material != null:
 		_rim_material_instance.next_pass = _xray_material
 
+## The running dissolve tween (null when none), so tests can step it with custom_step.
+func get_dissolve_tween() -> Tween:
+	return _dissolve_tween
+
 ## The dissolve amount right now (0 = whole, 1 = gone).
 func get_dissolve() -> float:
 	return _dissolve

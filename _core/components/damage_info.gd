@@ -30,3 +30,12 @@ var is_environmental: bool = false
 ## Q4: a player chain hit that can still be followed up (not the finisher). The target only
 ## flinches (EnemyCombatComponent.opener_knockback_scale) so the finisher stays in reach.
 var is_chain_opener: bool = false
+## AA-M1 (D43): route payoffs a Nick swing carries (set by StateAttack from the ComboDef; runtime-only).
+## Every enemy one swing hits sees the same swing_id (a fresh id per hit of a chain) -- Nick counts
+## the distinct targets of a swing with it (Sweeper: meter per extra target).
+var swing_id: int = 0
+var meter_per_extra_target: float = 0.0
+## Launcher: a launched target is marked airborne_vulnerable for this long (s) and the next hit on it
+## multiplies by launch_vulnerable_multiplier (EnemyCombatComponent holds the flag).
+var launch_vulnerable_seconds: float = 0.0
+var launch_vulnerable_multiplier: float = 1.0

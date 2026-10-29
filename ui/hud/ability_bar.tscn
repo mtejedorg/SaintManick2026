@@ -24,73 +24,73 @@ custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell02" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell03" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell04" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell05" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell06" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell07" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell08" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell09" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Cell10" type="Panel" parent="Frame/Segments"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"HudSegmentEmpty"
+theme_type_variation = &"HudSegmentAmberEmpty"
 
 [node name="Caption" type="Label" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudCaption"
+theme_type_variation = &"HudCaptionAmber"
 text = "BASS DROP"

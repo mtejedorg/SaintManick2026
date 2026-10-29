@@ -41,6 +41,13 @@ extends Resource
 @export var light_stun: float = 0.25
 @export var heavy_stun: float = 0.4
 
+@export_group("Combo payoff")
+## AA-M3 (D46): hit-sourced ability meter gains are multiplied once the combo reaches a tier:
+## combo_meter_tier_hits[i] hits -> combo_meter_tier_multipliers[i] (ascending; the highest reached
+## applies). Bass Drop refunds and the beat-dodge reward are never scaled.
+@export var combo_meter_tier_hits: Array[int] = [10, 25]
+@export var combo_meter_tier_multipliers: Array[float] = [1.25, 1.5]
+
 @export_group("Bass Drop")
 ## K6 (D8): Bass Drop radius (m) and damage.
 @export var bass_drop_radius: float = 10.0
@@ -75,6 +82,7 @@ func validate() -> bool:
 		["heavy_knockback", heavy_knockback >= 0.0],
 		["light_stun", light_stun >= 0.0],
 		["heavy_stun", heavy_stun >= 0.0],
+		["combo_meter_tiers", _valid_combo_tiers()],
 		["bass_drop_radius", bass_drop_radius > 0.0],
 		["bass_drop_damage", bass_drop_damage >= 0.0],
 		["death_beat_seconds", death_beat_seconds >= 0.0],
@@ -85,6 +93,17 @@ func validate() -> bool:
 			push_error("PlayerTuning %s: %s is out of range." % [resource_path, check[0]])
 			ok = false
 	return ok
+
+## AA-M3: parallel tier arrays, hits strictly ascending and positive, multipliers >= 1.
+func _valid_combo_tiers() -> bool:
+	if combo_meter_tier_hits.size() != combo_meter_tier_multipliers.size():
+		return false
+	for i in combo_meter_tier_hits.size():
+		if combo_meter_tier_hits[i] <= 0 or combo_meter_tier_multipliers[i] < 1.0:
+			return false
+		if i > 0 and combo_meter_tier_hits[i] <= combo_meter_tier_hits[i - 1]:
+			return false
+	return true
 
 ## One window per chain hit (three), every one longer than zero.
 static func _positive_windows(windows: Array[float]) -> bool:

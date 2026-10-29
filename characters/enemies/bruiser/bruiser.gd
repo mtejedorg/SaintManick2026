@@ -24,8 +24,12 @@ enum AttackStep { IDLE, TELEGRAPH, ACTIVE, RECOVERY }
 var combat_comp: Node = null
 ## X3: the shield slab riding mixamorig_LeftHand (bruiser.tscn); shown only while shield > 0.
 @onready var shield_slab: Node3D = get_node_or_null("MeshInstance3D/Body/Skeleton3D/ShieldSlab") as Node3D
+## AA-M4 (D51): the thin health/shield bar under the feet -- shown after the first damage only.
+@onready var health_bar: Node3D = get_node_or_null("HealthBar") as Node3D
 ## U2: the attack footprint on the floor (null until _ready).
 const TelegraphZoneScript := preload("res://vfx/telegraph_zone.gd")
+## AA-M3 (D46): the pooled pickup this kill drops.
+const RepairCellScript := preload("res://characters/shared/repair_cell.gd")
 var telegraph_zone: Node3D = null
 
 ## F2: facing turn rate (per physics tick, same weight as PlayerController.face_direction)
@@ -88,6 +92,8 @@ func _ready() -> void:
 	_base_scale = mesh_instance.scale
 	_default_rim_strength = character_visual.get_base_rim_strength()
 	_on_shield_changed(health_component.current_shield, health_component.max_shield)
+	if health_bar:
+		health_bar.call("bind", health_component) # AA-M4 (D51): the bar under the feet
 
 	player = get_tree().current_scene.get_node_or_null("Player")
 	_feet_offset = EnemyStats.feet_offset_of(self)
@@ -257,8 +263,11 @@ func _on_health_changed(_current: float, _max_health: float) -> void:
 
 func _on_died() -> void:
 	_hide_telegraph_zone()
+	if health_bar:
+		health_bar.call("hide_now")
 	GameManager.add_scrap(stats.scrap)
 	SignalBus.enemy_died.emit(global_position)
+	RepairCellScript.drop_at(self) # AA-M3 (D46): one Repair Cell
 	# F3: flash + shrink, then free (scrap/enemy_died above stay immediate). R2: the death
 	# clip plays first; CharacterVisual.play_death delays the shrink by its length.
 	if animator:

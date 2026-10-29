@@ -5,7 +5,15 @@
 ## Loads the vertical slice with every autoload live, pauses the tree, then walks the REAL drone
 ## camera through every zone (side-scroll and top-down framings), a character lineup, the HUD, and
 ## every menu scene. Writes PNGs + inventory_desktop.json into --out. Always quits at the end.
+## AA-R1: `--bench` skips all of that and instead renders Zone 5 and Zone 10 at the gameplay camera
+## under each graphics preset (high / medium / low), 120 frames after a warm-up, and prints the
+## average frame time (wall clock, vsync off) plus the GPU/CPU render time the viewport measures
+## as `BENCH preset=... zone=... frame_ms=... gpu_ms=... cpu_ms=...` lines.
 extends Node
+
+const GraphicsSettingsScript := preload("res://_core/graphics_settings.gd")
+const BENCH_WARMUP_FRAMES := 60
+const BENCH_FRAMES := 120
 
 const SLICE_PATH := "res://levels/slice/vertical_slice.tscn"
 const SIDE_OFFSET := DroneCamera.SIDESCROLL_OFFSET
@@ -21,6 +29,7 @@ var camera: Camera3D
 ## real top-down shift, so the K10 ground ring shows exactly where the game shows it.
 var _side_path: Path3D = null
 var _done := false
+var _bench_mode := false
 
 ## Gameplay-camera shot list: real follow-camera framings at each zone's playable spot.
 var zone_shots := [
@@ -52,6 +61,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.trim_prefix("--out=")
+		elif arg == "--bench":
+			_bench_mode = true
 		elif arg.begins_with("--size="):
 			var dims := arg.trim_prefix("--size=").split("x")
 			if dims.size() == 2 and dims[0].is_valid_int() and dims[1].is_valid_int():
@@ -84,6 +95,12 @@ func _run() -> void:
 
 	_freeze_gameplay()
 	var input_overlay: CanvasLayer = hud.get_node_or_null("InputOverlay")
+	if _bench_mode:
+		hud.visible = false
+		vcr.visible = false
+		await _bench()
+		_finish("OK")
+		return
 
 	# HUD as shipped (debug controls overlay included), then with the overlay hidden and a
 	# populated state (damage taken, shield partial, meter half, combo, boss bar) so every
@@ -159,6 +176,38 @@ func _run() -> void:
 
 	_write_inventory()
 	_finish("OK")
+
+## AA-R1: per preset, per zone (5 and 10), BENCH_FRAMES frames after a warm-up. Wall time is the
+## gap between consecutive frame_post_draw callbacks with vsync off; GPU/CPU ms come from the
+## viewport's own render-time measurement. Zone 10 includes the two shadowed truss spots.
+func _bench() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var vp_rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var targets := [
+		{"zone": 5, "pos": Vector3(180, 1.0, 0)},
+		{"zone": 10, "pos": Vector3(420, 15.5, 0)},
+	]
+	for preset in GraphicsSettingsScript.PRESETS:
+		GraphicsSettingsScript.apply(preset)
+		for target in targets:
+			_place(target["pos"], "side", int(target["zone"]))
+			await _frames(BENCH_WARMUP_FRAMES)
+			var wall_total := 0.0
+			var gpu_total := 0.0
+			var cpu_total := 0.0
+			var last := Time.get_ticks_usec()
+			for i in BENCH_FRAMES:
+				await RenderingServer.frame_post_draw
+				var now := Time.get_ticks_usec()
+				wall_total += float(now - last) / 1000.0
+				last = now
+				gpu_total += RenderingServer.viewport_get_measured_render_time_gpu(vp_rid)
+				cpu_total += RenderingServer.viewport_get_measured_render_time_cpu(vp_rid)
+			_save("bench_z%02d_%s" % [int(target["zone"]), preset])
+			print("BENCH preset=%s zone=%d frame_ms=%.2f gpu_ms=%.2f cpu_ms=%.2f" % [preset, int(target["zone"]), wall_total / BENCH_FRAMES, gpu_total / BENCH_FRAMES, cpu_total / BENCH_FRAMES])
+	RenderingServer.viewport_set_measure_render_time(vp_rid, false)
 
 func _place(pos: Vector3, mode: String, zone: int = 0) -> void:
 	# Apply the zone's atmosphere instantly (no zone_entered fires while frozen).
@@ -253,6 +302,7 @@ func _lineup() -> void:
 	rig.add_child(light)
 	var scenes := [
 		["res://characters/enemies/runner/runner.tscn", 0.0, 0.9],
+		["res://characters/enemies/detonator/detonator.tscn", 2.0, 0.9],
 		["res://characters/enemies/bruiser/bruiser.tscn", 4.0, 1.1],
 		["res://characters/enemies/sniper/sniper.tscn", 8.0, 0.9],
 		["res://characters/enemies/enforcer/enforcer.tscn", 13.0, 1.5],
@@ -262,6 +312,11 @@ func _lineup() -> void:
 		var inst: Node3D = (load(s[0]) as PackedScene).instantiate()
 		rig.add_child(inst)
 		inst.global_position = rig.global_position + Vector3(s[1], s[2], 0)
+		if (s[0] as String).ends_with("bruiser.tscn"):
+			# AA-M4: one hit (half the shield) so the health bar under his feet is on screen.
+			var hit := DamageInfo.new()
+			hit.amount = 50.0
+			(inst.get("health_component") as HealthComponent).take_damage(hit)
 		inst.process_mode = Node.PROCESS_MODE_DISABLED
 	# Nick stands at the left of the lineup.
 	player.global_position = rig.global_position + Vector3(-4, 1.0, 0)
@@ -279,7 +334,7 @@ func _lineup() -> void:
 		camera.look_at(nick_pos + Vector3(0, 0.2, 0), Vector3.UP)
 		await _frames(2)
 		_save("closeup_nick_%s" % key)
-	var names := ["runner", "bruiser", "sniper", "enforcer", "headliner"]
+	var names := ["runner", "detonator", "bruiser", "sniper", "enforcer", "headliner"]
 	for i in scenes.size():
 		var p: Vector3 = rig.global_position + Vector3(scenes[i][1], scenes[i][2], 0)
 		var dist: float = 5.0 + scenes[i][2] * 1.5

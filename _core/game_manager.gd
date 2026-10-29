@@ -247,6 +247,10 @@ func vcr_enabled() -> bool:
 func reduce_flashes() -> bool:
 	return SaveManager.profile.reduce_flashes if SaveManager and SaveManager.profile else false
 
+## AA-U6: the saved GRAPHICS preset ("high" / "medium" / "low"); medium without a profile.
+func graphics_preset() -> String:
+	return SaveManager.profile.graphics_preset if SaveManager and SaveManager.profile else "medium"
+
 ## Q6: the HUD hint strip has run its course (profile, or this session for a demo).
 func controls_seen() -> bool:
 	if _session_seen_controls:

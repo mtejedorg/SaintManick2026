@@ -102,8 +102,8 @@ func test_zone_10_has_two_volumetric_spotlights() -> void:
 	for spot_name in ["Z10_SpotL", "Z10_SpotR"]:
 		var block := _node_block(text, spot_name)
 		assert_true(block.contains("type=\"SpotLight3D\""), "%s is a SpotLight3D" % spot_name)
-		assert_true(block.contains("spot_angle = 16.0"), "%s cone angle" % spot_name)
-		assert_true(block.contains("light_volumetric_fog_energy = 4.0"), "%s should light the volumetric fog" % spot_name)
+		assert_true(block.contains("spot_angle = 28.0"), "%s cone angle" % spot_name)
+		assert_true(block.contains("light_volumetric_fog_energy = 2.0"), "%s should light the volumetric fog" % spot_name)
 
 func test_zone_atmosphere_node_is_wired_under_world_environment() -> void:
 	var text := _read_scene_text()

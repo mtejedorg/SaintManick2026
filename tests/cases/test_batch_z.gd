@@ -69,10 +69,13 @@ func test_z1_the_lethal_hit_flashes_once_and_the_dissolve_reaches_one() -> void:
 	assert_eq(flashes, [Vector2(0.5, 0.05)] as Array[Vector2], "One white flash (0.5, 0.05) on the lethal hit")
 	assert_true(visual.is_dissolving(), "The dissolve materials are on")
 	assert_lt(PlayerController.DEATH_DISSOLVE_SECONDS, GameManager.DEATH_BEAT_SECONDS, "The dissolve finishes inside the 0.9 s beat")
-	await get_tree().create_timer(0.3).timeout
+	# Step the visual's own tween instead of waiting on the wall clock (deterministic under load).
+	var tween := visual.get_dissolve_tween()
+	assert_true(tween != null and tween.is_valid(), "The dissolve runs on the visual's own tween")
+	tween.custom_step(0.3)
 	assert_gt(visual.get_dissolve(), 0.2, "Mid-beat it is well under way")
 	assert_lt(visual.get_dissolve(), 0.9, "...and not finished at 0.3 s")
-	await get_tree().create_timer(0.45).timeout
+	tween.custom_step(0.45)
 	assert_almost_eq(visual.get_dissolve(), 1.0, 0.0001, "Gone after the death beat")
 	assert_almost_eq(float(visual._rim_material_instance.get_shader_parameter("dissolve")), 1.0, 0.0001, "The rim overlay vanishes with it")
 	var body: MeshInstance3D = visual.skinned_meshes[0]
@@ -86,8 +89,12 @@ func test_z1_the_dissolve_runs_in_real_time_through_the_hit_stop() -> void:
 	var visual: CharacterVisual = player.character_visual
 	Engine.time_scale = 0.2 # the death hit-stop
 	visual.play_dissolve(0.3)
-	# 0.45 s of REAL time is only ~0.09 s of scaled time: an unscaled tween is done, a scaled one is not.
-	await get_tree().create_timer(0.45, true, false, true).timeout
+	# Bounded frame poll on real time (not a fixed wait): an unscaled 0.3 s tween is done well inside the
+	# 1.2 s deadline, a scaled one would need 0.3 / 0.2 = 1.5 s. Time scale is restored in after_each too.
+	var start_ms := Time.get_ticks_msec()
+	while visual.get_dissolve() < 1.0 and Time.get_ticks_msec() - start_ms < 1200:
+		await get_tree().process_frame
+	Engine.time_scale = 1.0
 	assert_almost_eq(visual.get_dissolve(), 1.0, 0.0001, "The tween ignores the time scale")
 
 func test_z1_a_respawn_restores_nick() -> void:

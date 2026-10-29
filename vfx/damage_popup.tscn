@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://vfx/damage_popup.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://mnxte31sy64y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_mono"]
+
+[node name="DamagePopup" type="Label3D"]
+visible = false
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+fixed_size = false
+render_priority = 12
+outline_render_priority = 11
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0.039, 0.039, 0.071, 1)
+text = "0"
+font = ExtResource("2_mono")
+font_size = 72
+outline_size = 16
+script = ExtResource("1_script")

@@ -9,10 +9,12 @@ signal stun_started()
 @export var launcher_hit_y_pop: float = 8.0
 ## Q4: knockback share of a chain opener (DamageInfo.is_chain_opener) -- a flinch, so the
 ## finisher of the chain still reaches the target.
-@export var opener_knockback_scale: float = 0.4
+## AA-M5 (D56): 0.4 -> 0.55 -- knockback is spacing, the opener carries the target a step back.
+@export var opener_knockback_scale: float = 0.55
 ## Q4: horizontal decay (m/s^2) while a hit has the enemy airborne -- the Launcher pops a
 ## grunt high but carries it ~4 m, not across the arena.
-@export var air_friction: float = 18.0
+## AA-M5 (D56): 18 -> 13, a launched target travels farther before it lands.
+@export var air_friction: float = 13.0
 
 ## Hit reaction (F3): a short white-hot rim flash plus a squash on every non-absorbed hit.
 const HIT_FLASH_STRENGTH := 5.0
@@ -27,6 +29,13 @@ var stun_timer: float = 0.0
 var _in_hit_flight: bool = false
 ## True once play_death_and_free() ran: the enemy no longer reacts to hits.
 var is_dying: bool = false
+## AA-M1 (D43): a Launcher hit marked this target; the next hit on it within airborne_seconds deals
+## airborne_multiplier x. Cleared by that hit, by the timer, or when the target lands.
+var airborne_vulnerable: bool = false
+var _airborne_timer: float = 0.0
+var _airborne_multiplier: float = 1.0
+## The marked target has actually left the floor (the hit frame itself is still grounded).
+var _airborne_left_floor: bool = false
 
 func _ready() -> void:
 	var enemy: Node = get_parent()
@@ -53,6 +62,8 @@ func _physics_process(delta: float) -> void:
 		if enemy.is_on_floor():
 			enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, friction * delta)
 			enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, friction * delta)
+
+	_tick_airborne_vulnerable(enemy, delta)
 
 	# Q4: cap the airborne drift of a hit (stunned, or still in the flight a hit started).
 	if enemy.is_on_floor():
@@ -112,6 +123,7 @@ func _on_hit_received(damage_info: DamageInfo) -> void:
 	# Apply vertical pop
 	if damage_info.is_launcher:
 		enemy.velocity.y = launcher_hit_y_pop
+		mark_airborne_vulnerable(damage_info.launch_vulnerable_seconds, damage_info.launch_vulnerable_multiplier)
 	else:
 		enemy.velocity.y = normal_hit_y_pop
 	_in_hit_flight = true
@@ -125,6 +137,40 @@ func _on_hit_received(damage_info: DamageInfo) -> void:
 
 func is_stunned() -> bool:
 	return stun_timer > 0.0
+
+## AA-M1: a Launcher hit marks the target airborne_vulnerable (its y-pop is unchanged).
+func mark_airborne_vulnerable(seconds: float, multiplier: float) -> void:
+	if seconds <= 0.0 or multiplier <= 1.0:
+		return
+	airborne_vulnerable = true
+	_airborne_timer = seconds
+	_airborne_multiplier = multiplier
+	_airborne_left_floor = false
+
+## The bonus the next hit on this target takes (1.0 when unmarked); taking it clears the mark.
+func consume_airborne_multiplier() -> float:
+	if not airborne_vulnerable:
+		return 1.0
+	var mult := _airborne_multiplier
+	_clear_airborne_vulnerable()
+	return mult
+
+func _clear_airborne_vulnerable() -> void:
+	airborne_vulnerable = false
+	_airborne_timer = 0.0
+	_airborne_multiplier = 1.0
+	_airborne_left_floor = false
+
+func _tick_airborne_vulnerable(enemy: CharacterBody3D, delta: float) -> void:
+	if not airborne_vulnerable:
+		return
+	_airborne_timer -= delta
+	if _airborne_timer <= 0.0:
+		_clear_airborne_vulnerable()
+	elif not enemy.is_on_floor():
+		_airborne_left_floor = true
+	elif _airborne_left_floor:
+		_clear_airborne_vulnerable() # landed
 
 func _flash_hit(enemy: Node) -> void:
 	var visual := enemy.get("character_visual") as CharacterVisual

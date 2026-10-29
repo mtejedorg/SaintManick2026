@@ -52,6 +52,14 @@ var current_sequence: Array[String] = []
 ## no newer hit started and the state wasn't left in between.
 var _hitbox_token: int = 0
 
+## AA-M1 (D43): the route identities of the running hit.
+## _cancel_route: the free_cancel_any_hit route (Tri-Cut) the chain so far is a prefix of -- every
+## hit of it, a whiff included, can be dodge-cancelled for free through its whole recovery.
+## _commit_route: the finisher's committing route (Battery Ram) -- no free cancel, a vulnerable
+## window in the last commit_recovery_seconds of the hit.
+var _cancel_route: ComboDef = null
+var _commit_route: ComboDef = null
+
 func _ensure_combo_defs_loaded() -> void:
 	if not _combo_defs_by_chain.is_empty():
 		return
@@ -116,6 +124,11 @@ func _start_attack(is_heavy: bool) -> void:
 	if combo_def and current_sequence.size() == combo_def.input_chain.size():
 		max_combo_step = combo_step
 
+	_cancel_route = _any_hit_cancel_route()
+	_commit_route = combo_def if (combo_def and combo_def.commits) else null
+	# A new hit ends the previous hit's vulnerable window.
+	player.set_commit_vulnerable(false)
+
 	var generic_durations: Array[float] = player.tuning.heavy_attack_durations if is_heavy else player.tuning.attack_durations
 	attack_timer = combo_def.duration if combo_def else generic_durations[combo_step]
 	current_hit_duration = attack_timer
@@ -159,6 +172,9 @@ func _start_attack(is_heavy: bool) -> void:
 		active_hitbox.damage_info.is_guard_breaking = combo_def.is_guard_breaking
 		active_hitbox.damage_info.is_shield_breaker = combo_def.is_shield_breaker
 		active_hitbox.damage_info.shield_damage_multiplier = 1.0
+		active_hitbox.damage_info.meter_per_extra_target = combo_def.meter_per_extra_target
+		active_hitbox.damage_info.launch_vulnerable_seconds = combo_def.launch_vulnerable_seconds
+		active_hitbox.damage_info.launch_vulnerable_multiplier = combo_def.launch_vulnerable_multiplier
 	else:
 		# Unmatched/generic hit (mashing) — plain light/heavy basic-input values. A generic
 		# heavy is NOT a shield-breaker (that's Battery Ram's identity alone); it only
@@ -173,8 +189,13 @@ func _start_attack(is_heavy: bool) -> void:
 		active_hitbox.damage_info.stun = tuning.heavy_stun if is_heavy else tuning.light_stun
 		active_hitbox.damage_info.is_launcher = false
 		active_hitbox.damage_info.is_guard_breaking = false
+		active_hitbox.damage_info.meter_per_extra_target = 0.0
+		active_hitbox.damage_info.launch_vulnerable_seconds = 0.0
+		active_hitbox.damage_info.launch_vulnerable_multiplier = 1.0
 
 	active_hitbox.damage_info.source = player
+	# AA-M1: every target this swing hits shares the id (Sweeper counts the extra ones).
+	active_hitbox.damage_info.swing_id = player.next_swing_id()
 	# Q4: a hit the chain can still follow up only flinches the target (reduced knockback in
 	# EnemyCombatComponent); the finisher -- the capped last hit -- knocks back in full.
 	active_hitbox.damage_info.is_chain_opener = combo_step < max_combo_step
@@ -199,6 +220,9 @@ func _rearm_hitbox_next_physics_frame(hitbox: Area3D, token: int) -> void:
 func exit() -> void:
 	_hitbox_token += 1
 	_step_in_timer = 0.0
+	_cancel_route = null
+	_commit_route = null
+	player.set_commit_vulnerable(false)
 	player.katana_hitbox.is_active = false
 	player.bionic_arm_hitbox.is_active = false
 	if player.combo_component:
@@ -220,6 +244,38 @@ func _try_emp_dash_cancel() -> bool:
 func is_in_active_window() -> bool:
 	return attack_timer > current_hit_duration * (1.0 - ACTIVE_WINDOW_FRACTION)
 
+## AA-M1: the unlocked free_cancel_any_hit route (Tri-Cut) the chain so far is a prefix of
+## ("A", "AA", "AAA"); null for every other sequence (a mashed heavy, A-A-B, B-B, ...).
+func _any_hit_cancel_route() -> ComboDef:
+	for def: ComboDef in _combo_defs_by_chain.values():
+		if not def.free_cancel_any_hit or current_sequence.size() > def.input_chain.size():
+			continue
+		var prefix := true
+		for i in current_sequence.size():
+			if current_sequence[i] != def.input_chain[i]:
+				prefix = false
+				break
+		if prefix and _is_combo_unlocked("".join(def.input_chain)):
+			return def
+	return null
+
+## AA-M1: whether the free dodge cancel is open right now. A committing finisher (Battery Ram)
+## never has one; the Tri-Cut route has it through the whole recovery whether or not the hit
+## landed; every other hit keeps the K2 rule (connected, last share of recovery).
+func can_free_cancel() -> bool:
+	if _commit_route != null:
+		return false
+	if _cancel_route != null:
+		return not is_in_active_window()
+	return player.hit_connected and is_in_free_cancel_window()
+
+## AA-M1: Nick is vulnerable (damage taken x commit_vulnerability_multiplier, low rim cue) in the
+## last commit_recovery_seconds of a committing finisher.
+func _update_commit_vulnerability() -> void:
+	if _commit_route == null:
+		return
+	player.set_commit_vulnerable(attack_timer <= _commit_route.commit_recovery_seconds and attack_timer > 0.0, _commit_route.commit_vulnerability_multiplier)
+
 ## K2: true in the last tuning.free_cancel_recovery_fraction of the recovery window.
 func is_in_free_cancel_window() -> bool:
 	var recovery := current_hit_duration * (1.0 - ACTIVE_WINDOW_FRACTION)
@@ -234,7 +290,7 @@ func is_in_free_cancel_window() -> bool:
 func _try_dodge_cancel(dash_pressed: bool) -> bool:
 	if dash_pressed and is_in_active_window():
 		return _try_emp_dash_cancel()
-	if player.hit_connected and is_in_free_cancel_window():
+	if can_free_cancel():
 		var dodge_state := player.take_buffered_dodge()
 		if dodge_state != "":
 			transition_requested.emit(dodge_state)
@@ -261,6 +317,7 @@ func physics_update(delta: float) -> void:
 	player.move_and_slide()
 
 	attack_timer -= delta
+	_update_commit_vulnerability()
 
 	# Recovery: the tail end of the hit, after its active window closes. The hitbox
 	# switches off.

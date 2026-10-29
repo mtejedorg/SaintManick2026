@@ -38,11 +38,21 @@ func _hit_normal(damage_info: DamageInfo) -> Vector3:
 		return Vector3.ZERO
 	return (global_position - attacker.global_position).normalized()
 
+## AA-M1: the multiplier the owner's EnemyCombatComponent hands the next hit (and clears), 1.0 when
+## the owner is not airborne_vulnerable.
+func _airborne_multiplier() -> float:
+	var comp: Node = owner.get_node_or_null("EnemyCombatComponent") if owner else null
+	if comp != null and comp.has_method("consume_airborne_multiplier"):
+		return float(comp.call("consume_airborne_multiplier"))
+	return 1.0
+
 func receive_hit(damage_info: DamageInfo) -> void:
 	var was_invincible: bool = health_component != null and health_component.is_invincible
 	var shield_before: float = health_component.current_shield if health_component else 0.0
 	if health_component:
-		health_component.take_damage(damage_info)
+		# AA-M1: a Launcher-marked (airborne_vulnerable) target takes the bonus on its next hit.
+		var bonus := 1.0 if was_invincible else _airborne_multiplier()
+		health_component.take_damage(damage_info, bonus)
 	hit_received.emit(damage_info)
 	if damage_info.source is PlayerController and not was_invincible:
 		# P7: a HealthComponent shield (the Bruiser's) took the hit and is still up -- it still

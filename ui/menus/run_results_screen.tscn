@@ -92,8 +92,9 @@ visible = false
 layout_mode = 2
 theme = ExtResource("2_theme")
 theme_type_variation = &"DimLabel"
-text = "THANKS FOR PLAYING THE DEMO"
+text = "THANKS FOR PLAYING THE DEMO — WISHLIST / FEEDBACK:"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Sep2" type="HSeparator" parent="CenterBox"]
 custom_minimum_size = Vector2(0, 20)

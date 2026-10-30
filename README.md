@@ -8,7 +8,7 @@ The game features classic heavy beat'em up combat blended with ambient rhythm me
 
 ## Project Status: Vertical Slice Playable (Zones 1–10 complete)
 
-Running on **Godot 4.6.3**. The full designed vertical slice is implemented end-to-end and has been dressed and audited through four rounds (round 4: 28 Oct 2026) — all 10 zones from the Factory floor to the Headliner rooftop, both bosses, the roguelite meta-loop, a title screen with a demo flow, a data-driven shop + combo skill tree, a game-feel layer, per-zone lighting, placeholder art and audio, and a self-verifying automated test suite (**610 tests, all green on 2026-10-28**).
+Running on **Godot 4.6.3**. The full designed vertical slice is implemented end-to-end and has been dressed and audited through four rounds (round 4: 28 Oct 2026) — all 10 zones from the Factory floor to the Headliner rooftop, both bosses, the roguelite meta-loop, a title screen with a demo flow, a data-driven shop + combo skill tree, a game-feel layer, per-zone lighting, placeholder art and audio, and a self-verifying automated test suite (**771 tests, all green on 2026-10-30**).
 
 **Functional Systems:**
 - **Combat Contract:** `DamageInfo` resource flows `Hitbox3D → Hurtbox3D → HealthComponent`. `HealthComponent` owns the universal death rule (shield → HP → lose a life → permadeath only at 0 HP + 0 lives, shield regen 12/s after 3s) and roll/dash **i-frames**. A named collision-layer scheme prevents self-hits/friendly-fire.
@@ -49,7 +49,7 @@ godot --headless --path . --quit-after 300 res://levels/slice/vertical_slice.tsc
 godot --headless --path . --script tests/run_tests.gd
 ```
 
-The runner prints `Total Tests Run: 610` and `Result: SUCCESS` on a green run.
+The runner prints `Total Tests Run: 771` and `Result: SUCCESS` on a green run.
 
 Grep the import/smoke logs for `SCRIPT ERROR|Parse Error|Compile Error|Failed to load|SHADER ERROR|Failed loading resource|No loader found|Blender path|clash|renamed|already in the scene|Load Error` — the test suite validates logic but is blind to scene-property misplacement and silent shader compile failures.
 

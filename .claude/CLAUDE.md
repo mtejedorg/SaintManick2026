@@ -14,11 +14,11 @@ Design source of truth: `Documents/GDD.md`. Full architecture contracts: `Docume
 
 ## Repo map
 ```
-_core/            autoloads + shared systems: components/, juice/, persistence/ (shop_upgrades/), pool/, state_machine/
+_core/            autoloads (+ debug-only dev/site_capture.gd SiteCapture) + shared systems: components/, juice/, persistence/ (shop_upgrades/), pool/, state_machine/
 characters/       player/ (states, camera_states/, combos/), enemies/<type>/, shared/
 levels/           slice/vertical_slice.tscn (main scene), components/, factory/
 ui/  vfx/  assets/  audio/   feature-based UI · effects · shaders+materials · OGG music+SFX
-tests/            run_tests.gd + framework/ + cases/ (100+ assertions across ~42 case files)
+tests/            run_tests.gd + framework/ + cases/ (771 tests across 87 case files)
 Documents/        GDD.md · CodeArchitecture.md · VerticalSlice.md · LevelOne.md · tools/balance_tool.html
 BACKLOG.md  STRUCTURE.md   root: all open work (see Backlog) · the full "where is X" map of the repo
 2D_Assets/ 3D_Assets/ AIConcepts/   art source + generated output — each has a MANIFEST.md (index: ASSETS.md)
@@ -42,7 +42,7 @@ test -x "$GODOT" || { echo "BINARY MISSING — abort"; exit 1; }
 grep -iE "SCRIPT ERROR|Parse Error|Compile Error|Failed to load|SHADER ERROR|Failed loading resource|No loader found|Blender path|clash|renamed|already in the scene|Load Error" /tmp/imp.log /tmp/smoke_title.log /tmp/smoke.log
 ```
 
-Pass = exit 0, zero grep hits, **tests ≥ 200 and never decreasing** (771 as of 2026-10-29), zero-warning smoke logs apart from the three known exit-time audio-leak lines (`ObjectDB instances leaked`, `resources still in use`, `Lambda capture … freed`) — any new warning is a regression. The Zone 1 encounter now genuinely fires during the slice smoke (the player starts inside its trigger), so a spawner/encounter regression shows up here first.
+Pass = exit 0, zero grep hits, **tests ≥ 200 and never decreasing** (771 as of 2026-10-30), zero-warning smoke logs apart from the three known exit-time audio-leak lines (`ObjectDB instances leaked`, `resources still in use`, `Lambda capture … freed`) — any new warning is a regression. The Zone 1 encounter now genuinely fires during the slice smoke (the player starts inside its trigger), so a spawner/encounter regression shows up here first.
 
 **Visual gate (run after anything that touches scenes, materials, shaders, lights or models):** `"$GODOT" --path "$PROJ" res://tools/capture/capture_scene.tscn -- --out=res://Captures/<name>/` renders every zone at the real drone camera plus HUD, menus and a character lineup (window flashes ~40 s), and READ the PNGs. `tools/capture/probe_meshes.gd` (headless) prints skeleton/tris/bounds for candidate meshes; `tools/capture/mesh_gallery.gd` renders them; `tools/capture/probe_triggers.tscn` (headless) proves the player body trips the slice's triggers. `Captures/` is git-ignored. Touching models/animation? Also grep `track|bone|skeleton|clip|animation` (case-insensitive).
 
@@ -51,7 +51,7 @@ Pass = exit 0, zero grep hits, **tests ≥ 200 and never decreasing** (771 as of
 **Audit executor/agent DONE claims by grep/log before building on them** — every executor round so far needed corrections a green test gate did not catch.
 
 ## Architecture (locked contracts — summary; full text in Documents/CodeArchitecture.md)
-Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManager` · `HitStop` · `AudioManager`.
+Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManager` · `HitStop` · `AudioManager` (+ the debug-only `SiteCapture`, `_core/dev/site_capture.gd`).
 
 - **Conductor** is a programmable tempo engine — the *world's* heartbeat. Enemies, hazards, and HUD subscribe to `SignalBus.beat(layer, i)` / `downbeat` / `tempo_changed`; no gameplay system reads a clock or audio position directly. The player is never beat-validated. There is no canonical BPM (~128 is only the Slice's resting tempo).
 - **Signals over direct node calls** — but SignalBus is for genuinely *global* events only. Parent↔child within one scene uses plain node signals, not the bus.

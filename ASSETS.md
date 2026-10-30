@@ -10,7 +10,8 @@ Entry point for "does this asset already exist?" before generating anything new.
 
 Not covered here (small enough that the agent's own file is the manifest):
 - Shaders (`assets/shaders/`) — see the "Shader library" table in `.claude/agents/shader-artist.md`
-- Audio (`audio/`) — see `audio-designer` briefs in `Documents/audio/`
+- Audio (`audio/`) — see `audio-designer` briefs and the per-folder `audio/*/PLACEHOLDER.md` lists (no `Documents/audio/` folder exists)
+- Project site (`docs/site/`) — the GitHub Pages site (index, mechanics, tech pages, `portfolio.json`, `assets/`); not a game asset, listed so it is not mistaken for one
 
 ## Maintenance
 - Each manifest is updated by its owning agent at handoff (new asset generated → append a line).

@@ -40,7 +40,7 @@ Pass = exit 0 on all commands, zero grep hits (the two exit-time leak lines are 
 
 ## 2. Test Coverage Table
 
-The automated suite consists of **218 test cases** across **38 test suites** (2026-10-24; regenerate this table with the snippet in the commit that produced it — counts `func test_` per file).
+The automated suite currently runs **771 tests** across **87 case files** (measured 2026-10-30). The table below is a snapshot of 38 of those suites (218 cases, 2026-10-24) and is not exhaustive; regenerate it by counting `func test_` per file.
 
 | Test Suite File | Test Cases | Covers |
 | :--- | :---: | :--- |

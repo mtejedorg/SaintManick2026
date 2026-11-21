@@ -42,3 +42,6 @@ Thumbs.db
 # game-audit evidence captures (regenerate with tools/capture)
 Captures/
 
+# godot-map query graph (PROJECT_MAP.md itself is committed; see tools/codemap/README.md)
+.godot-map/
+

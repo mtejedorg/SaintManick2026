@@ -14,6 +14,7 @@ A map of the repository for finding the right file fast. It lists what each fold
 | Balance numbers to try before editing `.tres` | `Documents/tools/balance_tool.html` |
 | Manual playtest checklist, automated coverage | `TESTPLAN.md` |
 | Does this asset already exist? | `ASSETS.md`, then the folder's `MANIFEST.md` |
+| Which scripts, scenes, signals and autoloads exist, and who uses what | `PROJECT_MAP.md` (generated; read its first sections, query the rest, see `tools/codemap/README.md`) |
 | The beat / tempo engine | `_core/conductor.gd` |
 | Global signals | `_core/signal_bus.gd` |
 | The death rule, shield, lives | `_core/components/health_component.gd` |
@@ -54,6 +55,7 @@ A map of the repository for finding the right file fast. It lists what each fold
 ### Tests and tools
 - **`tests/`** - `run_tests.gd`, `framework/` (runner, base case, autoplay bot, slice harness, typing probe), `cases/` (one file per area).
 - **`tools/capture/`** - `capture_scene.tscn` renders every zone, HUD and menus at the real drone camera; `probe_meshes.gd`, `mesh_gallery.gd`, `probe_triggers.tscn`.
+- **`tools/codemap/`** - pinned install and run notes for `godot-map`, which writes `PROJECT_MAP.md` at the repo root (and a git-ignored `.godot-map/graph.json`).
 
 ### Documents and site
 - **`Documents/`** - `GDD.md`, `VerticalSlice.md`, `LevelOne.md`, `CodeArchitecture.md`, `tools/balance_tool.html`, and the owner's art and brand files (`.ai`, `.dxf`, `.jpg`).

@@ -1,0 +1,2 @@
+godot-map==0.3.0 \
+    --hash=sha256:72de72dcb9dc21a227989c3153b03f1eb0d1f16893a1dc14378ea86ac6f2fb4a

@@ -1,0 +1,7 @@
+CC0 sources (OpenGameArt), all pages list CC0:
+- qubodupImpact, qubodupPunch (qubodup): https://opengameart.org/content/impact , https://opengameart.org/content/punch
+- thwack-1.0 (AntumDeluge): https://opengameart.org/content/thwack-sounds
+- 37 hits/punches (hitNN): https://opengameart.org/content/37-hitspunches
+- Death sounds (death_N, exewin): https://opengameart.org/content/death-sounds-0
+- grunts of male death and pain (grunt_N are slices of death pain grunts.wav): https://opengameart.org/content/grunts-male-death-and-pain
+Selected clips only. Verified CC0 on each page 2026-11-19.

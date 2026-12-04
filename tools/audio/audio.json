@@ -1,0 +1,22 @@
+{
+  "project": "Saint Manick",
+  "engine": "godot",
+  "root": "../..",
+  "output": {
+    "sfx": "tools/audio/_staging/sfx",
+    "music": "tools/audio/_staging/music"
+  },
+  "format": "ogg",
+  "ogg_quality": 5,
+  "build_dir": "tools/audio/_build",
+  "generators": [
+    "tools/audio/generators/*.py"
+  ],
+  "loop_grid": {
+    "zone": 128,
+    "boss": 160
+  },
+  "style": "~/.claude/skills/audiogen/references/styles/saintmanick.md",
+  "manifest": "audio/MANIFEST.md",
+  "briefs_dir": "docs/audio"
+}

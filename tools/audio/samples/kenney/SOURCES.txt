@@ -1,0 +1,5 @@
+Kenney CC0 packs (kenney.nl), mirrored on OpenGameArt:
+- RPG sounds: https://opengameart.org/content/50-rpg-sound-effects
+- Interface Sounds: https://opengameart.org/content/interface-sounds
+- Digital SFX Set: https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc
+All CC0 (public domain). See LICENSE_*.txt. Selected clips only.

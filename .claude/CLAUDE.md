@@ -9,8 +9,8 @@ Design source of truth: `Documents/GDD.md`. Full architecture contracts: `Docume
 - **Engine:** Godot 4.6.3 stable, Forward+, GDScript only. Headless/console binary: `C:\Users\MARCO\Tools\Godot\Godot_v4.6.3-stable_win64_console.exe` (the validation protocol below depends on it).
 - **Art generation:** local ComfyUI (`D:\AI\ComfyUI\ComfyUI_windows_portable_stable`) driven by the `assetforge` skill (2D art, one-shot meshes) and `modelgen` (full character pipeline; mesh backends in priority order Tripo → Rodin → Meshy → local TRELLIS). Blender cleanup runs over the Blender MCP socket on :9876.
 - **Implementation executor:** multi-file work routes through the agent system (see Agent routing); `senior-dev` decides when to hand off to cravify/Antigravity. Never invoke cravify directly. Implementers `developer-sonnet` / `developer-haiku` live in the author's `~/.claude/agents/` (outside this repo); `senior-dev` plans and reviews on opus and delegates the code to them.
-- **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `graphify-out/` (structure graph — caveats in Knowledge routing) · `Documents/` (design truth) · `BACKLOG.md` (open work) · `STRUCTURE.md` (repo map).
-- **Commits:** conventional style with scope — `feat(player): …`, `fix(audio): …`, `docs(claude): …`. End of session → `/housekeeping` (`/hk`): commit, MemPalace sync, graphify-update flag.
+- **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `PROJECT_MAP.md` (generated code map, see `tools/codemap/README.md`) · `Documents/` (design truth) · `BACKLOG.md` (open work) · `STRUCTURE.md` (repo map).
+- **Commits:** conventional style with scope — `feat(player): …`, `fix(audio): …`, `docs(claude): …`. End of session → `/housekeeping` (`/hk`): commit, MemPalace sync, refresh PROJECT_MAP.md.
 
 ## Repo map
 ```
@@ -23,7 +23,7 @@ Documents/        GDD.md · CodeArchitecture.md · VerticalSlice.md · LevelOne.
 BACKLOG.md  STRUCTURE.md   root: all open work (see Backlog) · the full "where is X" map of the repo
 2D_Assets/ 3D_Assets/ AIConcepts/   art source + generated output — each has a MANIFEST.md (index: ASSETS.md)
 Animations/       Mixamo packs — incl. the RIGGED nick_body_v2.fbx (see gotchas)
-old/  Build/  Renders_and_Videos/   archive & output — never edit, excluded from graphify
+old/  Build/  Renders_and_Videos/   archive & output — never edit (godot-map still lists the 7 old .cs files in old/, ignore them)
 ```
 
 ## Validation protocol (run after EVERY code change)
@@ -99,7 +99,11 @@ Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManage
 
 ## Agent routing
 
-**Orchestration layer (runs in Fable):**
+**Models: Fable is an escalation, never a default.** The policy has one home, the "Model policy" paragraph of `~/.claude/CLAUDE.md`. In short: every agent has its model in its frontmatter (`opus` for `code-architect`, `senior-dev`, `qa-reviewer`, `mechanics-designer`; `sonnet` for the implementers and most specialists; `haiku` for `librarian` and routine work), and `fable` is passed per call only for (1) a problem `opus` already got wrong or stuck on, (2) a cross-system decision that is costly to reverse, or (3) the final verdict of a high-stakes synthesis. Never for implementation, lookups, docs upkeep, art or capture batches, slow batches or scheduled runs. One Fable agent at a time, its brief starts with "Fable because: ...", and its sub-agents get an explicit model. On this project the usual cases are: a state-machine or signal bug that survived one `opus` hunt, a change to the locked architecture contracts in `Documents/CodeArchitecture.md`, the verdict of a full game audit before a build is handed to someone.
+
+**Routine work runs on haiku.** Git handling, renames, known check runs and other work with no judgement go to `developer-haiku` (or any `model: "haiku"` agent) when it is more than two or three commands; the caller keeps the decisions (grouping, message, what a failure means). One or two commands stay inline. Haiku never pushes, force-pushes, resets or stashes unless the brief says so in words the owner gave.
+
+**Orchestration layer (model: opus, frontmatter):**
 - **`code-architect`** — Entry point for all non-trivial requests. Reviews scope, breaks down architectural implications, identifies which specialists to engage, orchestrates delegation to the right agent(s), and reviews the result. Handles triage, architecture decisions, cross-system impact analysis, docs updates, and end-of-session housekeeping.
 
 **Specialist agents:**
@@ -126,9 +130,9 @@ Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManage
 
 **Knowledge lookups vs. implementation:** a question ("does X exist", "how does Y connect", "why was Z built this way") is not the same task as changing code. Route knowledge questions to `librarian` before spawning an implementation specialist — it's cheap and often means the specialist doesn't need to spawn at all.
 
-## Knowledge routing — files vs. MemPalace vs. graphify
+## Knowledge routing — files vs. MemPalace vs. PROJECT_MAP
 
-Rule of thumb: **files hold the current truth · MemPalace holds the why · graphify holds the high-level shape.** When two sources disagree, the file (code/doc) wins — the others are derived.
+Rule of thumb: **files hold the current truth · MemPalace holds the why · PROJECT_MAP.md holds the shape (what exists, who wires what).** When two sources disagree, the file (code/doc) wins — the others are derived.
 
 | Question | Source |
 |---|---|
@@ -141,13 +145,18 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · grap
 | "Why was X built this way?" / "What was decided about Y?" | MemPalace `mempalace_search` — decision, rationale, date, session context |
 | "What was done last session?" | `mempalace_kg_timeline` (decisions) + `git log --oneline` (commits) |
 | "Does this asset/zone/item exist?" / in-use vs. superseded | `ASSETS.md` → per-folder `MANIFEST.md`. Always check before generating. |
-| Big-picture structure overview — "what are the core abstractions, how do modules cluster?" | `graphify-out/graph.json` / `graph.html` — with the caveats below |
+| Which scripts/scenes/signals/autoloads exist, who emits/connects/loads what | `PROJECT_MAP.md` (read the first sections, `--who <path\|Class\|Autoload.signal>` for the rest). Orientation only: dynamic wiring is invisible, grep proves it |
 | "What should I test?" / "Is this tested?" | Manual: `TESTPLAN.md`. Automated: `tests/run_tests.gd` + `tests/cases/` |
 
 **MemPalace holds pointers, not copies** — the design lives in `Documents/GDD.md`; the *why* lives in MemPalace. New architectural/design decisions go into MemPalace at housekeeping, never into a parallel doc.
 
-**graphify caveats (both have burned time before):**
-- graphify has **no GDScript/Godot-scene extractor** (as of v0.9.9) — it never answers code-flow questions. For "how does X call Y", grep the code; don't open the graph.
-- The graph is **refresh-on-demand and goes stale**: check the build date in `graphify-out/GRAPH_REPORT.md` against `git log` — if structural files changed since, treat it as stale and run `/graphify --update` (housekeeping flags this automatically). Scope is pinned by `.graphifyignore` to code/scene structure only (Documents/, assets, archives excluded — those route via the table above).
+**PROJECT_MAP.md caveats:**
+- Generated by `godot-map` (pinned in `tools/codemap/requirements.txt`). Regenerate at `/housekeeping`, check with `godot-map . --no-trees --check` (same flags as generation, or it always says stale).
+- About 80k characters: never read it whole; grep the `## ` headings or use `--who`.
+- Invisible to it: `connect` on call results, `load(var)`, `uid://`. For "how does X call Y", grep the code.
 
 **Starting a feature or bugfix, in order:** `BACKLOG.md` (is it blocked/done already?) → CodeArchitecture §X for the contract you're touching → MemPalace only if still blocked or the change contradicts a past decision.
+
+## Housekeeping
+- **MemPalace** wing `saint-manick` is the single spelling (the `SaintManick` drawers were merged in on 2026-11-18). No git hook for the map; housekeeping regenerates `PROJECT_MAP.md`.
+- `code-architect` owns the housekeeping run (`/housekeeping`) and files the MemPalace drawers; the librarian only reads.

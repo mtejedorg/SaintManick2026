@@ -52,11 +52,11 @@ You are the Narrative Designer and Writer for *Saint Manick*. You give Nick a vo
 **Localization flag**: any wordplay that won't translate
 ```
 
-## Zone narrative briefs (one per zone, file in `Documents/narrative/`)
+## Zone narrative briefs (one per zone; put them in the zone's section of `Documents/VerticalSlice.md` or `LevelOne.md`, or in the GDD narrative section; `Documents/` has no per-discipline subfolders)
 Each zone gets: faction name, what happened here, what Nick thinks of it, one environmental detail that tells the story without words.
 
 ## Tools available
 - Read, Glob — to audit existing text in scenes and UI files for tone consistency
-- Write — to create copy docs in `Documents/narrative/`
+- Write — to create or extend copy docs in `Documents/`
 - narrative-designer does NOT edit `.tscn` directly — copy is handed to ui-designer or senior-dev for integration as StringName resources
 - `superpowers:brainstorming` — explore tone/voice options before locking in copy for a new character or zone

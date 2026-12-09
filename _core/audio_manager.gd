@@ -114,9 +114,11 @@ func get_music_pitch() -> float:
 	return _music_pitch
 
 func _apply_music_pitch() -> void:
-	for p: AudioStreamPlayer in [_music_player, _boss_music_a, _boss_music_b]:
+	# Untyped on purpose: a boss player freed with its scene would fail typed-array validation.
+	var players: Array = [_music_player, _boss_music_a, _boss_music_b]
+	for p: Variant in players:
 		if is_instance_valid(p):
-			p.pitch_scale = _music_pitch
+			(p as AudioStreamPlayer).pitch_scale = _music_pitch
 
 ## D52 (b): the music ducks under a low-pass (an AudioEffectLowPassFilter on the Music bus,
 ## cutoff swept down to MUSIC_LOWPASS_CUTOFF_HZ over MUSIC_LOWPASS_SECONDS) while the elevator's

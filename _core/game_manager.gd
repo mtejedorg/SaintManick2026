@@ -317,7 +317,7 @@ func begin_death_beat() -> void:
 	var token := _death_beat_token
 	death_beat_pending = true
 	var beat_seconds := death_beat_length()
-	HitStop.start_hit_stop(DEATH_HIT_STOP_DURATION, DEATH_HIT_STOP_SCALE, true)
+	HitStop.start_momentazo(DEATH_HIT_STOP_DURATION, DEATH_HIT_STOP_SCALE, true)
 	SignalBus.banner_requested.emit(death_banner_text(last_killer), beat_seconds)
 	get_tree().create_timer(beat_seconds, false, false, true).timeout.connect(func() -> void:
 		if token == _death_beat_token:
@@ -363,7 +363,7 @@ func finish_death_beat_now() -> void:
 func cancel_death_beat() -> void:
 	_death_beat_token += 1
 	if death_beat_pending:
-		HitStop.start_hit_stop(0.0, 1.0, true) # back to normal speed now
+		HitStop.start_hit_stop(0.0, 1.0, true) # back to normal speed now (replace also clears the momentazo flag)
 	death_beat_pending = false
 
 ## GDD §5: "HP reaching 0 costs a life; permadeath only when HP hits 0 with 0 lives

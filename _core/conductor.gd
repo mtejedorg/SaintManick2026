@@ -31,9 +31,10 @@ func _ready() -> void:
 	add_child(intensity_controller)
 
 func _process(delta: float) -> void:
+	var beat_dt := beat_delta(delta, Engine.time_scale, HitStop.is_stop_running(), HitStop.beat_factor())
 	# Smoothly ramp BPM towards target BPM
 	if bpm != target_bpm:
-		var step := bpm_ramp_rate * delta
+		var step := bpm_ramp_rate * beat_dt
 		if absf(bpm - target_bpm) <= step:
 			bpm = target_bpm
 		else:
@@ -44,7 +45,7 @@ func _process(delta: float) -> void:
 	for layer_name: String in layers.keys():
 		var layer: Dictionary = layers[layer_name]
 		var beat_duration := 60.0 / bpm
-		layer.time_accumulator += delta
+		layer.time_accumulator += beat_dt
 		
 		while layer.time_accumulator >= beat_duration:
 			layer.time_accumulator -= beat_duration
@@ -59,6 +60,14 @@ func _process(delta: float) -> void:
 			if beat_in_measure == 1:
 				layer.measure_index += 1
 				SignalBus.downbeat.emit(layer_name, layer.measure_index)
+
+## Beat time to advance for a frame of scaled `delta`. Normal stops (factor 1.0) keep the beat
+## in real time; momentazos advance it at `factor` of real time. With no stop running the plain
+## (possibly test-sped-up) delta is used, so Engine.time_scale speed-ups (test_autoplay) still apply.
+static func beat_delta(delta: float, time_scale: float, stop_running: bool, factor: float) -> float:
+	if not stop_running or time_scale <= 0.0:
+		return delta
+	return (delta / time_scale) * factor
 
 ## The tempo the world rests at between set pieces (the authored starting bpm).
 func get_resting_bpm() -> float:

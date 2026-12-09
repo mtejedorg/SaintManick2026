@@ -129,10 +129,10 @@ func test_arming_bass_drop_emits_the_armed_signal_and_holds_a_white_rim() -> voi
 
 	var stops := {"n": 0}
 	var on_stop := func(d, _s): if is_equal_approx(d, 0.12): stops.n += 1
-	SignalBus.hit_stop_requested.connect(on_stop)
+	SignalBus.momentazo_requested.connect(on_stop)
 	SignalBus.downbeat.emit("primary", 1)
 	SignalBus.bass_drop_armed.disconnect(on_armed)
-	SignalBus.hit_stop_requested.disconnect(on_stop)
+	SignalBus.momentazo_requested.disconnect(on_stop)
 	Engine.time_scale = 1.0
 	var hs = get_node_or_null("/root/HitStop")
 	if hs:

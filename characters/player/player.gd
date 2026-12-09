@@ -399,7 +399,7 @@ func _detonate_bass_drop() -> void:
 			hurtbox.receive_hit(dmg_info)
 
 	SignalBus.camera_shake_requested.emit(0.3, 0.4)
-	SignalBus.hit_stop_requested.emit(BASS_DROP_HIT_STOP_DURATION, BASS_DROP_HIT_STOP_SCALE)
+	SignalBus.momentazo_requested.emit(BASS_DROP_HIT_STOP_DURATION, BASS_DROP_HIT_STOP_SCALE)
 	SignalBus.screen_flash_requested.emit(BASS_DROP_FLASH_ALPHA, BASS_DROP_FLASH_SECONDS)
 	_spawn_bass_drop_ring()
 

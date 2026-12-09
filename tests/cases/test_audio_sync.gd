@@ -83,7 +83,7 @@ func test_normal_stop_keeps_beat_and_music_real_time() -> void:
 	assert_true(HitStop.is_stop_running(), "A stop runs")
 	assert_false(HitStop.is_momentazo(), "A normal stop is not a momentazo")
 	assert_eq(HitStop.beat_factor(), 1.0, "Normal stop: beat factor 1.0")
-	assert_almost_eq(Conductor.beat_delta(FRAME * 0.08, 0.08, true, HitStop.beat_factor()), FRAME, EPS, "Beat keeps real time")
+	assert_almost_eq(Conductor.beat_delta(FRAME * 0.08, FRAME, true, HitStop.beat_factor()), FRAME, EPS, "Beat keeps real time")
 	assert_almost_eq(AudioManager.get_music_pitch(), 1.0, EPS, "Music pitch stays 1.0")
 	assert_almost_eq(_music.pitch_scale, 1.0, EPS, "MusicPlayer pitch stays 1.0")
 
@@ -91,13 +91,49 @@ func test_momentazo_slows_beat_and_music_then_restores() -> void:
 	HitStop.start_momentazo(0.12, 0.05)
 	assert_true(HitStop.is_momentazo(), "Momentazo running")
 	assert_almost_eq(HitStop.beat_factor(), FLOOR, EPS, "Factor is floored at 0.30")
-	assert_almost_eq(Conductor.beat_delta(FRAME * 0.05, 0.05, true, HitStop.beat_factor()), FRAME * FLOOR, EPS, "Beat runs at the factor")
+	assert_almost_eq(Conductor.beat_delta(FRAME * 0.05, FRAME, true, HitStop.beat_factor()), FRAME * FLOOR, EPS, "Beat runs at the factor")
 	assert_true(_all_music_pitch_is(FLOOR), "All three music players slowed to the factor")
 	HitStop._process(1.0) # real_delta = 1.0 / 0.05 = 20 s, far past the 0.12 s stop
 	assert_false(HitStop.is_stop_running(), "Stop ended")
 	assert_eq(HitStop.beat_factor(), 1.0, "Factor back to 1.0")
 	assert_true(_all_music_pitch_is(1.0), "Music pitch restored")
 	assert_eq(Engine.time_scale, 1.0, "time_scale restored")
+
+func test_start_of_stop_frame_does_not_lurch() -> void:
+	# First frame of a stop: process delta is still unscaled, time_scale already 0.1.
+	var real_dt := 1.0 / 60.0
+	Engine.time_scale = 0.1
+	var normal := Conductor.beat_delta(real_dt, real_dt, true, 1.0)
+	assert_almost_eq(normal, real_dt, 0.00001, "Normal stop advances exactly real_dt")
+	assert_true(normal <= real_dt * 1.0 + EPS, "Normal stop never lurches (not 1/6 s)")
+	var momentazo := Conductor.beat_delta(real_dt, real_dt, true, FLOOR)
+	assert_almost_eq(momentazo, real_dt * FLOOR, 0.00001, "Momentazo advances real_dt * 0.30")
+	assert_true(momentazo <= real_dt * FLOOR + EPS, "Momentazo never lurches")
+
+func test_end_of_stop_frame_keeps_real_time() -> void:
+	# First frame after a stop: delta is still the scaled one, real time is used.
+	var real_dt := 1.0 / 60.0
+	assert_almost_eq(Conductor.beat_delta(real_dt * 0.05, real_dt, true, 1.0), real_dt, 0.00001, "End-of-stop frame advances 1/60")
+
+func test_no_stop_uses_plain_delta() -> void:
+	assert_almost_eq(Conductor.beat_delta(0.05, 0.016, false, 1.0), 0.05, 0.00001, "No stop: plain delta (autoplay speed-up preserved)")
+
+func test_frame_selects_real_time_on_frame_after_stop() -> void:
+	var saved_last: int = Conductor._last_ticks_usec
+	var saved_was: bool = Conductor._stop_was_running
+	Conductor._stop_was_running = false
+	Conductor._last_ticks_usec = Time.get_ticks_usec() - 16000
+	var during: float = Conductor._frame_beat_dt(0.5, true, 1.0)
+	assert_true(during < 0.1, "During a stop the measured real time is used, not delta")
+	assert_true(Conductor._stop_was_running, "Stop frame is remembered")
+	Conductor._last_ticks_usec = Time.get_ticks_usec() - 16000
+	var after: float = Conductor._frame_beat_dt(0.5, false, 1.0)
+	assert_true(after < 0.1, "Frame after the stop still uses real time")
+	assert_false(Conductor._stop_was_running, "Remembered flag cleared")
+	Conductor._last_ticks_usec = Time.get_ticks_usec() - 16000
+	assert_almost_eq(Conductor._frame_beat_dt(0.5, false, 1.0), 0.5, 0.00001, "Then plain delta again")
+	Conductor._last_ticks_usec = saved_last
+	Conductor._stop_was_running = saved_was
 
 func test_floor_only_lifts_never_caps() -> void:
 	HitStop.start_momentazo(0.12, 0.5)

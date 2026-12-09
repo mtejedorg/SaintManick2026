@@ -23,7 +23,15 @@ var intensity_controller: Node = null
 ## ~128, not a canonical BPM). A new run returns here.
 var _resting_bpm: float = 128.0
 
+## Cap on one frame of measured real time: absorbs hitches and a resume after pause.
+const MAX_REAL_DT := 0.1
+## Monotonic timestamp of the previous Conductor frame (0 = unset).
+var _last_ticks_usec: int = 0
+## True when a hit-stop was running on the previous Conductor frame.
+var _stop_was_running: bool = false
+
 func _ready() -> void:
+	_last_ticks_usec = Time.get_ticks_usec()
 	target_bpm = bpm
 	_resting_bpm = bpm
 	SignalBus.run_started.connect(_on_run_started)
@@ -31,7 +39,7 @@ func _ready() -> void:
 	add_child(intensity_controller)
 
 func _process(delta: float) -> void:
-	var beat_dt := beat_delta(delta, Engine.time_scale, HitStop.is_stop_running(), HitStop.beat_factor())
+	var beat_dt := _frame_beat_dt(delta, HitStop.is_stop_running(), HitStop.beat_factor())
 	# Smoothly ramp BPM towards target BPM
 	if bpm != target_bpm:
 		var step := bpm_ramp_rate * beat_dt
@@ -61,13 +69,31 @@ func _process(delta: float) -> void:
 				layer.measure_index += 1
 				SignalBus.downbeat.emit(layer_name, layer.measure_index)
 
-## Beat time to advance for a frame of scaled `delta`. Normal stops (factor 1.0) keep the beat
-## in real time; momentazos advance it at `factor` of real time. With no stop running the plain
-## (possibly test-sped-up) delta is used, so Engine.time_scale speed-ups (test_autoplay) still apply.
-static func beat_delta(delta: float, time_scale: float, stop_running: bool, factor: float) -> float:
-	if not stop_running or time_scale <= 0.0:
+## Measures real elapsed time since the last Conductor frame, picks real time or plain delta,
+## and updates the stop/clock bookkeeping. Real time is used while a stop runs and on the frame
+## right after it ends (when `delta` is still the scaled one).
+func _frame_beat_dt(delta: float, stop_running: bool, factor: float) -> float:
+	var now := Time.get_ticks_usec()
+	var real_dt := delta
+	if _last_ticks_usec > 0:
+		real_dt = clampf((now - _last_ticks_usec) / 1_000_000.0, 0.0, MAX_REAL_DT)
+	_last_ticks_usec = now
+	var use_real := stop_running or _stop_was_running
+	_stop_was_running = stop_running
+	return beat_delta(delta, real_dt, use_real, factor)
+
+## Beat time to advance for one frame. Godot scales a frame's process `delta` with the
+## time_scale read at the START of the main-loop iteration, but hit-stops begin during physics:
+## on the first frame of a stop `delta` is still unscaled while Engine.time_scale is already
+## low (so delta / time_scale lurches the beat forward), and on the first frame after a stop
+## `delta` is still the scaled one. So while a stop runs (or just ended) the measured `real_dt`
+## is used: normal stops (factor 1.0) keep the beat in real time, momentazos advance it at
+## `factor` of real time. With no stop the plain (possibly test-sped-up) `delta` is used, so
+## Engine.time_scale speed-ups (test_autoplay) still apply.
+static func beat_delta(delta: float, real_dt: float, use_real_time: bool, factor: float) -> float:
+	if not use_real_time:
 		return delta
-	return (delta / time_scale) * factor
+	return real_dt * factor
 
 ## The tempo the world rests at between set pieces (the authored starting bpm).
 func get_resting_bpm() -> float:

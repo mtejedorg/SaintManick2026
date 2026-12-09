@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/boss_headliner.ogg-645f6de9e8bcb821ee057879f7
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
-bpm=0
-beat_count=0
+bpm=160
+beat_count=32
 bar_beats=4

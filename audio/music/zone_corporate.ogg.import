@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/zone_corporate.ogg-a5289bfc0abb3bc6d525e18b15
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
-bpm=0
-beat_count=0
+bpm=128
+beat_count=32
 bar_beats=4

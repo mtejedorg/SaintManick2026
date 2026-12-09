@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/corporate_interior.ogg-ee32b4f13cd7db65981505
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

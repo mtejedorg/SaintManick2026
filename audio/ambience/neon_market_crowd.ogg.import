@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/neon_market_crowd.ogg-a7795ced14e1f6490261421
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

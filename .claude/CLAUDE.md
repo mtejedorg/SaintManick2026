@@ -162,3 +162,4 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · PROJ
 ## Housekeeping
 - **MemPalace** wing `saint-manick` is the single spelling (the `SaintManick` drawers were merged in on 2026-11-18). No git hook for the map; housekeeping regenerates `PROJECT_MAP.md`.
 - `code-architect` owns the housekeeping run (`/housekeeping`) and files the MemPalace drawers; the librarian only reads.
+- Last housekeeping: 718bf8f (2026-12-10)

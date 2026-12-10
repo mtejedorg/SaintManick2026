@@ -101,6 +101,8 @@ Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManage
 
 **Models: Fable is an escalation, never a default.** The policy has one home, the "Model policy" paragraph of `~/.claude/CLAUDE.md`. In short: every agent has its model in its frontmatter (`opus` for `code-architect`, `senior-dev`, `qa-reviewer`, `mechanics-designer`; `sonnet` for the implementers and most specialists; `haiku` for `librarian` and routine work), and `fable` is passed per call only for (1) a problem `opus` already got wrong or stuck on, (2) a cross-system decision that is costly to reverse, or (3) the final verdict of a high-stakes synthesis. Never for implementation, lookups, docs upkeep, art or capture batches, slow batches or scheduled runs. One Fable agent at a time, its brief starts with "Fable because: ...", and its sub-agents get an explicit model. On this project the usual cases are: a state-machine or signal bug that survived one `opus` hunt, a change to the locked architecture contracts in `Documents/CodeArchitecture.md`, the verdict of a full game audit before a build is handed to someone.
 
+**Shared agents:** the roles are defined once, outside this repo; this project's facts are in `.claude/facts/`. Pass these models when spawning: `senior-dev` and `level-designer` on `opus`, `librarian` on `haiku`.
+
 **Routine work runs on haiku.** Git handling, renames, known check runs and other work with no judgement go to `developer-haiku` (or any `model: "haiku"` agent) when it is more than two or three commands; the caller keeps the decisions (grouping, message, what a failure means). One or two commands stay inline. Haiku never pushes, force-pushes, resets or stashes unless the brief says so in words the owner gave.
 
 **Orchestration layer (model: opus, frontmatter):**
@@ -120,7 +122,7 @@ Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManage
 | UI icons, textures, sprites, 2D art generation | `artist-2d` |
 | Character/enemy/prop 3D models, .glb pipeline | `artist-3d` |
 | Hit sparks, screen shake, particles, shaders | `vfx-artist` |
-| WorldEnvironment, SDFGI, bloom, tone mapping, lighting pipeline | `render-pipeline` |
+| WorldEnvironment, SDFGI, bloom, tone mapping, lighting pipeline | `render-pipeline-artist` |
 | Custom shaders (.gdshader), rim lighting, dissolve, hit flash | `shader-artist` |
 | SFX briefs, music structure, audio wiring | `audio-designer` |
 | Dialogue, lore, boss intros, item copy, tone | `narrative-designer` |

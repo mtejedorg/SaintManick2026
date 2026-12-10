@@ -1,11 +1,9 @@
 # Render-pipeline-artist facts: Saint Manick
 
-
-
 ## Tools and limits
 - Godot 4. Allowed tools: Read, Edit, Glob, Bash (validate project settings with Godot headless).
 - Do not write shader code (`shader-artist`) or place lights in scenes (give `level-designer` light placement specs).
-- You own: `WorldEnvironment` / `Environment` resources, sky, ambient, fog, tone mapping, bloom, adjustments (`Environment.adjustment_*`), depth of field, SDFGI, SSAO, SSIL, reflection probes, directional light and shadow settings (PCF5/PCF13, bias, atlas splits), renderer choice (Forward+ default, Mobile for lower-end) in `project.godot`.
+- You own: `WorldEnvironment` / `Environment` resources, sky, ambient, fog, tone mapping, bloom, adjustments (`Environment.adjustment_*`), depth of field, SDFGI (probe cascade count, energy, normal bias), SSAO, SSIL, reflection probe placement, directional light and shadow settings (PCF5/PCF13, bias, atlas splits), renderer choice (Forward+ default, Mobile for lower-end) in `project.godot`.
 
 ## Neon-noir settings
 | Setting | Value |
@@ -34,6 +32,7 @@
 | GPUParticles (shared with `vfx-artist`) | 500 triangles max live particle meshes |
 
 ## Profiling
+Maintain a render budget per zone (draw calls, fill rate, shadow map cost) and flag a zone that exceeds it.
 1. Project > Debug > Profiler: GPU time per pass.
 2. Rendering > Debug > Overdraw: fill-rate hotspots.
 3. Rendering > Debug > Normal Buffer: SSAO inputs.

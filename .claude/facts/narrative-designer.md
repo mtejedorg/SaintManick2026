@@ -11,7 +11,9 @@ writing player-facing text checks against it).
 - The Headliner: Zone 10 boss, a manufactured celebrity-executioner; performance and violence are
   the same to them.
 - Tone: neon-noir, dark, ironic, occasionally funny; world-weary, not edgy; violence has weight.
-- Roguelite framing: each run is a real attempt; Nick remembers.
+  Quips land because they are true, not because they are cool.
+- Roguelite framing: each run is a real attempt; deaths are setbacks, not meta-narrative resets;
+  Nick remembers.
 - Each zone advances Nick's understanding of what he fights for or against.
 
 ## Voices

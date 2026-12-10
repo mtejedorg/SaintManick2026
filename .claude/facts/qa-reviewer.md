@@ -38,7 +38,7 @@ Godot project, GDScript. Before reviewing a change that touches a contract, ask 
 - [ ] Regression test for any bug fix
 
 ### Architecture
-- [ ] Signals, not direct node cross-references
+- [ ] Signals, not direct node cross-references (and do not replace those cross-references with autoloads)
 - [ ] No magic numbers (constants or Resource configs)
 - [ ] No state or manager logic in `_ready()`
 

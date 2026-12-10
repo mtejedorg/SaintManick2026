@@ -15,6 +15,8 @@ signal stun_started()
 ## grunt high but carries it ~4 m, not across the arena.
 ## AA-M5 (D56): 18 -> 13, a launched target travels farther before it lands.
 @export var air_friction: float = 13.0
+## Horizontal push (m/s) on an enemy resting on top of Nick's capsule, until it falls off.
+@export var slide_off_speed: float = 5.0
 
 ## Hit reaction (F3): a short white-hot rim flash plus a squash on every non-absorbed hit.
 const HIT_FLASH_STRENGTH := 5.0
@@ -73,6 +75,52 @@ func _physics_process(delta: float) -> void:
 		horizontal = horizontal.move_toward(Vector2.ZERO, air_friction * delta)
 		enemy.velocity.x = horizontal.x
 		enemy.velocity.z = horizontal.y
+
+	_slide_off_player(enemy, delta)
+
+## Enemy bodies collide with the player body (the physics-layer contract), so one can land on
+## Nick's head, treat his capsule as floor and stay there, where his attacks cannot reach it.
+## Such an enemy is pushed off sideways and its own gravity brings it down. Nick standing on an
+## enemy is NOT handled here.
+func _slide_off_player(enemy: CharacterBody3D, delta: float) -> void:
+	if is_dying:
+		return
+	var player: CollisionObject3D = null
+	for i in enemy.get_slide_collision_count():
+		var col := enemy.get_slide_collision(i)
+		var body := col.get_collider() as CollisionObject3D
+		if body and body.is_in_group("player") \
+				and col.get_angle(0, enemy.up_direction) <= enemy.floor_max_angle + 0.01:
+			player = body
+			break
+	if not player:
+		return
+
+	var dir := enemy.global_position - player.global_position
+	dir.y = 0.0
+	if player.get("current_path") != null:
+		dir.z = 0.0 # Side-scroll rail: stay on the enemy's own plane.
+	# Dead centre has no "away" side: always +X, so the tie-break is deterministic.
+	dir = Vector3.RIGHT if dir.length() < 0.01 else dir.normalized()
+	# A wall on that side before the two capsules would be clear of each other: leave the other
+	# way. Looked up over the whole remaining distance, so the answer does not change as the enemy
+	# moves (a push that only reacts to the contact turns straight back and bounces on top of him).
+	var offset := (enemy.global_position - player.global_position).dot(dir)
+	var remaining := _capsule_radius(enemy) + _capsule_radius(player) - offset
+	var ahead := KinematicCollision3D.new()
+	if enemy.test_move(enemy.global_transform, dir * remaining, ahead) \
+			and ahead.get_collider() != player:
+		dir = -dir
+
+	var hit := enemy.move_and_collide(dir * slide_off_speed * delta)
+	if hit and hit.get_collider() == player:
+		# Heading back across the top of the capsule: ride up over its dome instead of stopping.
+		enemy.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+
+## Radius of a body's capsule (every enemy and Nick use one as their first shape).
+func _capsule_radius(body: CollisionObject3D) -> float:
+	var capsule := body.shape_owner_get_shape(body.get_shape_owners()[0], 0) as CapsuleShape3D
+	return capsule.radius if capsule else 0.0
 
 func _on_hit_received(damage_info: DamageInfo) -> void:
 	var enemy := get_parent() as CharacterBody3D

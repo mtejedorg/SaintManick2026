@@ -2,13 +2,13 @@ extends Node
 
 ## P6: graded hit-stop. Nick's landed hits freeze by weight (DamageInfo.amount): light
 ## (< DamageInfo.HEAVY_THRESHOLD), heavy, and finisher (>= FINISHER_THRESHOLD: Tri-Cut 32,
-## Launcher 40, Battery Ram 55). A kill (SignalBus.enemy_died) adds its own beat on top
-## through the same merge rule. Blocked / shield-absorbed hits never stop (they emit
+## Launcher 40, Battery Ram 55). Every kill (SignalBus.enemy_died) adds its own NORMAL stop
+## on top through the same merge rule. Blocked / shield-absorbed hits never stop (they emit
 ## hit_blocked, or carry Hurtbox3D.SHIELD_ABSORBED_META on player_hit_landed).
 ##
 ## Two kinds of stop. A NORMAL stop (light/heavy hit, Nick taking damage) freezes the actors
-## but the Conductor's beat and the music keep real time. A MOMENTAZO (finisher, kill, Bass
-## Drop, Headliner phase 2, Nick's death beat) also slows the beat and the music players to
+## but the Conductor's beat and the music keep real time. A MOMENTAZO (finisher, wave-clearing kill
+## requested by WaveSpawner, boss/miniboss death, Bass Drop, Headliner phase 2, Nick's death beat) also slows the beat and the music players to
 ## beat_factor() of real time (pitch_scale = factor) until the stop ends. SFX and ambience
 ## are never touched.
 const LIGHT_STOP_DURATION := 0.04
@@ -42,6 +42,7 @@ func _ready() -> void:
 	SignalBus.hit_stop_requested.connect(start_hit_stop)
 	SignalBus.momentazo_requested.connect(start_momentazo)
 	SignalBus.enemy_died.connect(_on_enemy_died)
+	SignalBus.boss_died.connect(_on_boss_died)
 
 func _process(delta: float) -> void:
 	if hit_stop_timer > 0.0:
@@ -79,10 +80,17 @@ static func stop_for_amount(amount: float) -> Vector2:
 		return Vector2(HEAVY_STOP_DURATION, HEAVY_STOP_SCALE)
 	return Vector2(LIGHT_STOP_DURATION, LIGHT_STOP_SCALE)
 
-## The kill beat: an extra stop merged over the killing hit's own, plus a short shake.
+## The kill beat: an extra NORMAL stop merged over the killing hit's own, plus a short shake.
+## A wave-clearing kill or a boss death upgrades it to a momentazo (see WaveSpawner, _on_boss_died).
 func _on_enemy_died(_position: Vector3) -> void:
-	start_momentazo(KILL_STOP_DURATION, KILL_STOP_SCALE)
+	start_hit_stop(KILL_STOP_DURATION, KILL_STOP_SCALE)
 	SignalBus.camera_shake_requested.emit(KILL_SHAKE_STRENGTH, KILL_SHAKE_DURATION)
+
+## A boss or miniboss death is a momentazo. It merges with that boss's own enemy_died kill stop
+## whichever comes first (Headliner emits boss_died before enemy_died, Enforcer after); neither
+## uses `replace`, so the momentazo flag survives the merge.
+func _on_boss_died() -> void:
+	start_momentazo(KILL_STOP_DURATION, KILL_STOP_SCALE)
 
 ## Overlapping requests (Nick hit while landing a hit) never shorten or weaken a stop that
 ## is already running: the longer remaining time and the deeper slow-down win. `replace`
@@ -102,7 +110,7 @@ func start_hit_stop(duration: float, time_scale: float, replace: bool = false, m
 		_momentazo = momentazo
 	_sync_music_pitch()
 
-## A hit-stop that also slows the beat and the music (Bass Drop, kill, finisher, ...).
+## A hit-stop that also slows the beat and the music (Bass Drop, wave-clearing kill, boss death, finisher, ...).
 func start_momentazo(duration: float, time_scale: float, replace: bool = false) -> void:
 	start_hit_stop(duration, time_scale, replace, true)
 

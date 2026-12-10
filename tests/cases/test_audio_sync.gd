@@ -37,6 +37,8 @@ func before_each() -> void:
 		SignalBus.momentazo_requested.connect(HitStop.start_momentazo)
 	if not SignalBus.enemy_died.is_connected(HitStop._on_enemy_died):
 		SignalBus.enemy_died.connect(HitStop._on_enemy_died)
+	if not SignalBus.boss_died.is_connected(HitStop._on_boss_died):
+		SignalBus.boss_died.connect(HitStop._on_boss_died)
 	_saved = [AudioManager._music_player, AudioManager._ambience_player,
 			AudioManager._boss_music_a, AudioManager._boss_music_b]
 	_music = _make_player("MusicPlayer")
@@ -168,7 +170,9 @@ func test_stop_sources() -> void:
 	assert_false(HitStop.is_momentazo(), "A light hit is a normal stop")
 	HitStop.start_hit_stop(0.0, 1.0, true)
 	SignalBus.enemy_died.emit(Vector3.ZERO)
-	assert_true(HitStop.is_momentazo(), "A kill is a momentazo")
+	assert_true(HitStop.is_stop_running(), "A kill stops")
+	assert_false(HitStop.is_momentazo(), "A plain kill is a normal stop")
+	assert_eq(HitStop.beat_factor(), 1.0, "A plain kill keeps the beat at real time")
 	HitStop.start_hit_stop(0.0, 1.0, true)
 	SignalBus.momentazo_requested.emit(0.12, 0.05)
 	assert_true(HitStop.is_momentazo(), "momentazo_requested starts a momentazo")
@@ -216,3 +220,138 @@ func test_ogg_imports_loop_and_carry_tempo() -> void:
 	assert_eq(int(boss.bpm), BOSS_BPM, "Boss track at 160 BPM")
 	assert_eq(boss.beat_count, LOOP_BEAT_COUNT, "Boss track beat_count")
 	assert_eq(int(neon.bpm), 0, "Neon market has no tempo set")
+
+# --- Owner decision: only the wave-clearing kill and boss deaths are momentazos ---------
+
+const RUNNER_SCENE := "res://characters/enemies/runner/runner.tscn"
+const SPAWNER_SCENE := "res://levels/components/wave_spawner.tscn"
+
+func _make_spawner(count: int, staged: bool = false, blocking: Array[bool] = [] as Array[bool]) -> WaveSpawner:
+	var spawner := (load(SPAWNER_SCENE) as PackedScene).instantiate() as WaveSpawner
+	spawner.staged_entries = staged
+	add_child(spawner)
+	spawner.add_child(Marker3D.new())
+	var def := WaveDef.new()
+	var scenes: Array[PackedScene] = []
+	for i in count:
+		scenes.append(load(RUNNER_SCENE))
+	def.enemies = scenes
+	def.blocking = blocking
+	spawner.spawn_wave(def)
+	return spawner
+
+func _kill(enemy: Node) -> void:
+	var health := enemy.get_node("HealthComponent") as HealthComponent
+	var d := DamageInfo.new()
+	d.amount = health.max_health + health.max_shield + 1.0
+	d.is_shield_breaker = true
+	health.take_damage(d)
+
+func _count_requests(counter: Dictionary) -> Callable:
+	return func(_d: float, _s: float) -> void: counter["n"] += 1
+
+func test_plain_kill_is_a_normal_stop() -> void:
+	SignalBus.enemy_died.emit(Vector3.ZERO)
+	assert_true(HitStop.is_stop_running(), "A kill stops")
+	assert_false(HitStop.is_momentazo(), "A plain kill is not a momentazo")
+	assert_almost_eq(HitStop.beat_factor(), 1.0, EPS, "Beat at real time")
+	assert_true(_all_music_pitch_is(1.0), "Music pitch stays 1.0")
+
+func test_wave_clearing_kill_is_one_merged_momentazo() -> void:
+	var spawner := _make_spawner(2)
+	var counter := {"n": 0}
+	var request := _count_requests(counter)
+	SignalBus.momentazo_requested.connect(request)
+	var flags := {"cleared": 0}
+	spawner.wave_cleared.connect(func(): flags["cleared"] += 1)
+	assert_eq(spawner.active_enemies.size(), 2, "Two blocking runners")
+	var first: Node = spawner.active_enemies[0]
+	var second: Node = spawner.active_enemies[1]
+	_kill(first)
+	assert_true(HitStop.is_stop_running(), "The first kill stops")
+	assert_false(HitStop.is_momentazo(), "A kill that leaves enemies alive is a normal stop")
+	assert_eq(HitStop.beat_factor(), 1.0, "Beat at real time")
+	assert_eq(counter["n"], 0, "No momentazo requested yet")
+	HitStop.start_hit_stop(0.0, 1.0, true)
+	HitStop._on_player_hit_landed(_damage(DamageInfo.HEAVY_THRESHOLD - 1.0))
+	_kill(second)
+	assert_true(HitStop.is_momentazo(), "The wave-clearing kill is a momentazo")
+	assert_almost_eq(HitStop.beat_factor(), maxf(HitStop.KILL_STOP_SCALE, FLOOR), EPS, "Beat factor floored")
+	assert_almost_eq(HitStop.hit_stop_timer, maxf(HitStop.LIGHT_STOP_DURATION, HitStop.KILL_STOP_DURATION), EPS, "One merged stop at the longer duration")
+	assert_almost_eq(Engine.time_scale, minf(HitStop.LIGHT_STOP_SCALE, HitStop.KILL_STOP_SCALE), EPS, "Deepest scale wins")
+	assert_eq(counter["n"], 1, "Exactly one momentazo request for the whole wave")
+	assert_eq(flags["cleared"], 0, "wave_cleared has not fired in the kill frame")
+	SignalBus.momentazo_requested.disconnect(request)
+	spawner.reset()
+	spawner.free()
+
+func test_dying_enemy_without_a_kill_does_not_block_wave_momentazo() -> void:
+	var spawner := _make_spawner(2)
+	var counter := {"n": 0}
+	var request := _count_requests(counter)
+	SignalBus.momentazo_requested.connect(request)
+	var first: Node = spawner.active_enemies[0]
+	var second: Node = spawner.active_enemies[1]
+	# A self-detonated Detonator: dying (death tween running) with HP above 0, still tracked.
+	var combat := first.get_node_or_null("EnemyCombatComponent")
+	assert_not_null(combat, "Precondition: the runner has its combat component")
+	if combat:
+		combat.set("is_dying", true)
+	_kill(second)
+	assert_eq(counter["n"], 1, "A dying enemy does not stop the last kill from clearing the wave")
+	assert_true(HitStop.is_momentazo(), "The wave-clearing kill is a momentazo")
+	SignalBus.momentazo_requested.disconnect(request)
+	spawner.reset()
+	spawner.free()
+
+func test_pending_blocking_arrival_blocks_wave_momentazo() -> void:
+	var spawner := _make_spawner(1)
+	var counter := {"n": 0}
+	var request := _count_requests(counter)
+	SignalBus.momentazo_requested.connect(request)
+	var enemy: Node = spawner.active_enemies[0]
+	# Fake a staged wave with a blocking arrival still queued.
+	spawner._queue_def = WaveDef.new()
+	spawner._queue.append({"blocking": true})
+	_kill(enemy)
+	assert_eq(counter["n"], 0, "A pending blocking arrival means the kill does not clear the wave")
+	assert_false(HitStop.is_momentazo(), "Normal stop only")
+	spawner._queue.clear()
+	spawner._queue.append({"blocking": false})
+	spawner.active_enemies.append(enemy)
+	spawner._on_enemy_killed(enemy)
+	assert_eq(counter["n"], 1, "Only non-blocking arrivals left: the kill clears the wave")
+	SignalBus.momentazo_requested.disconnect(request)
+	spawner._queue.clear()
+	spawner._queue_def = null
+	spawner.reset()
+	spawner.free()
+
+func test_wave_cleared_without_a_kill_has_no_momentazo() -> void:
+	var spawner := _make_spawner(1)
+	var counter := {"n": 0}
+	var request := _count_requests(counter)
+	SignalBus.momentazo_requested.connect(request)
+	var flags := {"cleared": 0}
+	spawner.wave_cleared.connect(func(): flags["cleared"] += 1)
+	var enemy: Node = spawner.active_enemies[0]
+	enemy.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(flags["cleared"], 1, "The wave still clears")
+	assert_eq(counter["n"], 0, "No kill, no momentazo")
+	SignalBus.momentazo_requested.disconnect(request)
+	spawner.free()
+
+func test_boss_death_is_a_momentazo_in_either_order() -> void:
+	SignalBus.boss_died.emit()
+	SignalBus.enemy_died.emit(Vector3.ZERO)
+	assert_true(HitStop.is_momentazo(), "boss_died then enemy_died: momentazo")
+	assert_almost_eq(HitStop.beat_factor(), FLOOR, EPS, "Factor floored")
+	assert_almost_eq(HitStop.hit_stop_timer, HitStop.KILL_STOP_DURATION, EPS, "One stop at the kill duration")
+	HitStop.start_hit_stop(0.0, 1.0, true)
+	SignalBus.enemy_died.emit(Vector3.ZERO)
+	SignalBus.boss_died.emit()
+	assert_true(HitStop.is_momentazo(), "enemy_died then boss_died: momentazo")
+	assert_almost_eq(HitStop.beat_factor(), FLOOR, EPS, "Factor floored")
+	assert_almost_eq(HitStop.hit_stop_timer, HitStop.KILL_STOP_DURATION, EPS, "One stop at the kill duration")

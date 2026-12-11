@@ -49,6 +49,11 @@ func _add_box(center: Vector3, size: Vector3) -> void:
 	body.position = center
 	_keep(body)
 
+## The floor top at ORIGIN.y, 40 m deep in z, from x = -20 to `max_x` (capped at +20).
+func _add_floor(max_x: float = INF) -> void:
+	var right := minf(max_x, 20.0)
+	_add_box(Vector3(ORIGIN.x + (right - 20.0) / 2.0, ORIGIN.y - 0.5, ORIGIN.z), Vector3(right + 20.0, 1.0, 40.0))
+
 func _frames(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
@@ -56,9 +61,10 @@ func _frames(count: int) -> void:
 func _standing_nick_y() -> float:
 	return ORIGIN.y + NICK_HALF
 
-## Floor plus a dormant enemy standing on it at ORIGIN.
-func _setup_enemy(scene_path: String) -> CharacterBody3D:
-	_add_box(ORIGIN + Vector3(0.0, -0.5, 0.0), Vector3(40.0, 1.0, 40.0))
+## Floor plus a dormant enemy standing on it at ORIGIN. `floor_max_x` cuts the floor off at
+## that x (a pit beyond it); INF = a whole 40 m floor.
+func _setup_enemy(scene_path: String, floor_max_x: float = INF) -> CharacterBody3D:
+	_add_floor(floor_max_x)
 	var enemy := (load(scene_path) as PackedScene).instantiate() as CharacterBody3D
 	enemy.position = ORIGIN + Vector3(0.0, _enemy_half_of(enemy) + 0.05, 0.0)
 	_keep(enemy)
@@ -217,3 +223,40 @@ func test_an_attack_started_on_the_enemy_runs_clean() -> void:
 	_assert_off_enemy(player, "Attack")
 	OS.remove_logger(errors)
 	assert_eq(errors.snapshot_errors().size(), 0, "No engine errors: %s" % [errors.snapshot_errors()])
+
+## BL-066: centred, Nick would leave on +X; with a pit there he must leave on the side that has
+## floor instead of dropping in (and paying fall damage).
+func test_pit_on_the_push_side_sends_nick_the_other_way() -> void:
+	# Floor ends 0.6 m past the enemy's centre: the +X landing spot (~1 m out) is over the pit.
+	var enemy: CharacterBody3D = await _setup_enemy(RUNNER_SCENE, 0.6)
+	var player := _spawn_nick_above(enemy, 0.0)
+	var was_on: bool = await _fall_to_floor(player)
+	assert_true(was_on, "Precondition: Nick landed on it")
+	_assert_off_enemy(player, "Pit")
+	assert_lt(player.global_position.x, enemy.global_position.x, "He leaves on the side with floor")
+
+## A wall on one side and a pit on the other: staying on top is the bug, so he leaves on the
+## wall-free side even though it drops into the pit.
+func test_wall_and_pit_still_get_nick_off_the_enemy() -> void:
+	var enemy: CharacterBody3D = await _setup_enemy(RUNNER_SCENE, 0.6)
+	_add_box(ORIGIN + Vector3(-1.05, 2.5, 0.0), Vector3(1.0, 5.0, 4.0))
+	var player := _spawn_nick_above(enemy, 0.0)
+	var top := enemy.global_position.y + _enemy_half_of(enemy)
+	var left := false
+	var was_on := false
+	for i in MAX_FRAMES:
+		await get_tree().physics_frame
+		was_on = was_on or _under_nick(player) != null
+		if was_on and _under_nick(player) == null and player.global_position.y < top:
+			left = true
+			break
+	assert_true(was_on, "Precondition: Nick landed on it")
+	assert_true(left, "Nick does not stay on top of the enemy")
+
+func test_floor_probe_sees_the_pit() -> void:
+	var enemy: CharacterBody3D = await _setup_enemy(RUNNER_SCENE, 0.6)
+	var player := _spawn_nick_above(enemy, 0.0)
+	await get_tree().physics_frame
+	var y := enemy.global_position.y + 2.0
+	assert_true(BodySlideOff.has_floor_below(player, enemy, Vector3(ORIGIN.x - 1.1, y, ORIGIN.z)), "Floor on the -X side")
+	assert_false(BodySlideOff.has_floor_below(player, enemy, Vector3(ORIGIN.x + 1.1, y, ORIGIN.z)), "No floor over the pit")

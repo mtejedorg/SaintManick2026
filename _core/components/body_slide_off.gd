@@ -53,17 +53,64 @@ static func slide_off(mover: CharacterBody3D, under: CollisionObject3D, delta: f
 	# A wall on that side before the two capsules would be clear of each other: leave the other
 	# way. Looked up over the whole remaining distance, so the answer does not change as the mover
 	# moves (a push that only reacts to the contact turns straight back and bounces on top).
-	var offset := (mover.global_position - under.global_position).dot(dir)
-	var remaining := capsule_radius(mover) + capsule_radius(under) - offset
-	var ahead := KinematicCollision3D.new()
-	if mover.test_move(mover.global_transform, dir * remaining, ahead) \
-			and ahead.get_collider() != under:
-		dir = -dir
+	# BL-066: a side with no floor where the mover would land (a pit, a ledge) is avoided too.
+	# Preference: a side with no wall and floor below; failing that, any side with no wall (a
+	# fall costs HP, staying on top is the bug this push exists for).
+	if not _side_is_clear(mover, under, dir):
+		if _side_is_clear(mover, under, -dir) \
+				or (_wall_ahead(mover, under, dir) and not _wall_ahead(mover, under, -dir)):
+			dir = -dir
 
 	var hit := mover.move_and_collide(dir * speed * delta)
 	if hit and hit.get_collider() == under:
 		# Heading back across the top of the capsule: ride up over its dome instead of stopping.
 		mover.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+
+## True when the mover can leave `under` towards `dir`: no wall before the two capsules are
+## clear of each other, and world floor below the spot where it would come down.
+static func _side_is_clear(mover: CharacterBody3D, under: CollisionObject3D, dir: Vector3) -> bool:
+	if _wall_ahead(mover, under, dir):
+		return false
+	var point := mover.global_position + dir * (_remaining(mover, under, dir) + LANDING_MARGIN)
+	return has_floor_below(mover, under, point)
+
+## Horizontal distance left along `dir` before the two capsules are clear of each other.
+static func _remaining(mover: CharacterBody3D, under: CollisionObject3D, dir: Vector3) -> float:
+	var offset := (mover.global_position - under.global_position).dot(dir)
+	return maxf(capsule_radius(mover) + capsule_radius(under) - offset, 0.0)
+
+## True when something other than `under` blocks the mover along `dir` within that distance.
+## `under` is excluded from the test: test_move reports only the first hit, and heading back
+## across its dome that hit is `under` itself, which would hide a wall behind it.
+static func _wall_ahead(mover: CharacterBody3D, under: CollisionObject3D, dir: Vector3) -> bool:
+	var params := PhysicsTestMotionParameters3D.new()
+	params.from = mover.global_transform
+	params.motion = dir * _remaining(mover, under, dir)
+	params.margin = mover.safe_margin
+	params.exclude_bodies = [under.get_rid()]
+	return PhysicsServer3D.body_test_motion(mover.get_rid(), params)
+
+## Distance past the point where the capsules clear each other at which the floor is probed.
+const LANDING_MARGIN := 0.1
+## How far below the feet of `under` the landing floor may lie and still count as floor.
+const LEDGE_MAX_DROP := 0.6
+## Physics layer of level geometry (CodeArchitecture: world = layer 1).
+const WORLD_LAYER_MASK := 1
+
+## True when world geometry lies under `point`, no lower than LEDGE_MAX_DROP below the feet of
+## `under` (the ground the two bodies share). A pit or a ledge returns false.
+static func has_floor_below(mover: CharacterBody3D, under: CollisionObject3D, point: Vector3) -> bool:
+	var under_feet := under.global_position.y - capsule_half_height(under)
+	var query := PhysicsRayQueryParameters3D.create(
+			Vector3(point.x, mover.global_position.y, point.z),
+			Vector3(point.x, under_feet - LEDGE_MAX_DROP, point.z),
+			WORLD_LAYER_MASK, [mover.get_rid(), under.get_rid()])
+	return not mover.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+## Half the total height of a body's capsule (0 without one).
+static func capsule_half_height(body: CollisionObject3D) -> float:
+	var capsule := body.shape_owner_get_shape(body.get_shape_owners()[0], 0) as CapsuleShape3D
+	return capsule.height / 2.0 if capsule else 0.0
 
 ## Radius of a body's capsule (every enemy and Nick use one as their first shape).
 static func capsule_radius(body: CollisionObject3D) -> float:

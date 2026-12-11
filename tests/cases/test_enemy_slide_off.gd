@@ -48,8 +48,10 @@ func _frames(count: int) -> void:
 		await get_tree().physics_frame
 
 ## Floor plus Nick standing on it at ORIGIN, in top-down (no rail) unless `on_rail`.
-func _setup_nick(on_rail: bool = false) -> PlayerController:
-	_add_box(ORIGIN + Vector3(0.0, -0.5, 0.0), Vector3(40.0, 1.0, 40.0))
+## `floor_max_x` cuts the floor off at that x (a pit beyond it); INF = a whole 40 m floor.
+func _setup_nick(on_rail: bool = false, floor_max_x: float = INF) -> PlayerController:
+	var right := minf(floor_max_x, 20.0)
+	_add_box(Vector3(ORIGIN.x + (right - 20.0) / 2.0, ORIGIN.y - 0.5, ORIGIN.z), Vector3(right + 20.0, 1.0, 40.0))
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as PlayerController
 	player.position = ORIGIN + Vector3(0.0, NICK_HALF, 0.0)
 	if on_rail:
@@ -139,3 +141,15 @@ func test_bruiser_dropped_on_nick_slides_off() -> void:
 	var floor_y: float = await _standing_y(BRUISER_SCENE)
 	var bruiser: CharacterBody3D = await _drop(BRUISER_SCENE, player, 0.0, floor_y)
 	_assert_off_nick(bruiser, floor_y, "Bruiser")
+
+## BL-066: a pit on the push side sends the enemy off Nick on the side that has floor.
+func test_pit_on_the_push_side_slides_the_enemy_the_other_way() -> void:
+	var player: PlayerController = await _setup_nick(false, 0.6)
+	# The reference Runner stands at x + 8, which is over the pit here: measure on full floor.
+	var floor_y := ORIGIN.y + 1.0
+	var probe: CharacterBody3D = (load(RUNNER_SCENE) as PackedScene).instantiate() as CharacterBody3D
+	floor_y = ORIGIN.y + _enemy_half(probe)
+	probe.free()
+	var runner: CharacterBody3D = await _drop(RUNNER_SCENE, player, 0.0, floor_y)
+	_assert_off_nick(runner, floor_y, "Runner next to a pit")
+	assert_lt(runner.global_position.x, player.global_position.x, "It leaves on the side with floor")

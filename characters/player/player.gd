@@ -159,6 +159,7 @@ const DEATH_FLASH_ALPHA := 0.5
 const DEATH_FLASH_SECONDS := 0.05
 const DEATH_DISSOLVE_SECONDS := 0.6
 const ShockRingScript := preload("res://vfx/shock_ring.gd")
+const BodySlideOff := preload("res://_core/components/body_slide_off.gd")
 ## Capsule half-height: Nick's origin is the capsule centre, his feet are this far below.
 const FEET_OFFSET := 1.0
 ## K10 (D21): the subtle cyan ring under Nick, shown only off-rail (top-down).
@@ -399,7 +400,7 @@ func _detonate_bass_drop() -> void:
 			hurtbox.receive_hit(dmg_info)
 
 	SignalBus.camera_shake_requested.emit(0.3, 0.4)
-	SignalBus.hit_stop_requested.emit(BASS_DROP_HIT_STOP_DURATION, BASS_DROP_HIT_STOP_SCALE)
+	SignalBus.momentazo_requested.emit(BASS_DROP_HIT_STOP_DURATION, BASS_DROP_HIT_STOP_SCALE)
 	SignalBus.screen_flash_requested.emit(BASS_DROP_FLASH_ALPHA, BASS_DROP_FLASH_SECONDS)
 	_spawn_bass_drop_ring()
 
@@ -653,9 +654,11 @@ func _physics_process(delta: float) -> void:
 			global_position.x = closest_pt.x
 			global_position.z = closest_pt.z
 
+	var sliding_off := _slide_off_enemy(delta)
+
 	# Remember the last solid ground so a fall can return Nick there — never a floor that
-	# can vanish under him (F14).
-	if is_on_floor() and _is_standing_on_safe_floor():
+	# can vanish under him (F14), nor a spot he is being pushed off an enemy from.
+	if not sliding_off and is_on_floor() and _is_standing_on_safe_floor():
 		last_safe_position = global_position
 
 	# Fell out of the world -> snap back to the last safe ground and pay HP (shield absorbs first;
@@ -663,6 +666,18 @@ func _physics_process(delta: float) -> void:
 	# full level reset.
 	if global_position.y < FALL_KILL_Y:
 		fall_back_to_safe_ground()
+
+## BL-064: an enemy body is solid, so Nick can land on one and stand there. He is pushed off it
+## until gravity brings him down; the states see a normal floor contact and then a fall.
+## True on a physics step that pushed him.
+func _slide_off_enemy(delta: float) -> bool:
+	if not is_on_floor():
+		return false
+	for body in BodySlideOff.floor_contacts(self):
+		if BodySlideOff.is_enemy_body(body):
+			BodySlideOff.slide_off(self, body, delta, tuning.slide_off_speed, current_path != null)
+			return true
+	return false
 
 ## J4: the fall contract -- back to the last safe ground for tuning.fall_damage. The cost ignores
 ## dash/roll i-frames (DamageInfo.ignores_iframes: a dash off the edge still pays) but not
@@ -695,15 +710,15 @@ func _update_ground_ring() -> void:
 	if ring:
 		ring.visible = current_path == null
 
-## F14: false when any floor contact of the last move_and_slide is an unsafe floor.
+## F14: false when anything underfoot is an unsafe floor or an enemy body (it moves and dies --
+## never a fall-return point; checked here, not in is_unsafe_floor(), which is about level
+## geometry), and when nothing is underfoot at all (a stale is_on_floor()).
 func _is_standing_on_safe_floor() -> bool:
-	for i in get_slide_collision_count():
-		var col := get_slide_collision(i)
-		if col.get_angle(0, up_direction) > floor_max_angle + 0.01:
-			continue # a wall/ceiling contact, not the floor
-		if is_unsafe_floor(col.get_collider() as Node):
+	var contacts := BodySlideOff.floor_contacts(self)
+	for body in contacts:
+		if is_unsafe_floor(body) or BodySlideOff.is_enemy_body(body):
 			return false
-	return true
+	return not contacts.is_empty()
 
 ## A floor body Nick must not respawn on after a fall: in the unsafe_floor group, or (until
 ## the level tags it) the PlatformBody of an EscapeCollapsingHazard.

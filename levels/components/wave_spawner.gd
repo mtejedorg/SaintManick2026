@@ -127,6 +127,12 @@ func _spawn(slot: Dictionary, wave_def: WaveDef, entry: String) -> Node:
 	if slot["blocking"]:
 		active_enemies.append(enemy)
 		enemy.tree_exited.connect(_on_enemy_defeated.bind(enemy))
+		# Connected after add_child on purpose: the enemy's own _ready already connected its
+		# _on_died, so this runs after it -- HitStop's normal kill stop is already running and
+		# the wave-clearing momentazo merges into it.
+		var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
+		if health != null:
+			health.died.connect(_on_enemy_killed.bind(enemy))
 	else:
 		_non_blocking.append(enemy)
 	return enemy
@@ -159,6 +165,36 @@ func _on_enemy_defeated(enemy: Node) -> void:
 	if active_enemies.is_empty():
 		_clear_non_blocking()
 		wave_cleared.emit()
+
+## The "wave-clearing kill" momentazo. Runs when a blocking enemy's HealthComponent dies; if
+## every other blocking enemy is already dead and no blocking arrival is still queued, this
+## kill clears the wave and its kill stop becomes a momentazo (merged into the stop HitStop
+## already started for this kill). wave_cleared itself still fires later from tree_exited,
+## unchanged. Self-detonations and out-of-world despawns are not kills (no HealthComponent.died)
+## and never raise it.
+func _on_enemy_killed(enemy: Node) -> void:
+	if not is_inside_tree() or enemy not in active_enemies:
+		return
+	for other in active_enemies:
+		if other != enemy and _still_alive(other):
+			return
+	if _queue_def != null:
+		for slot in _queue:
+			if slot["blocking"]:
+				return
+	SignalBus.momentazo_requested.emit(HitStop.KILL_STOP_DURATION, HitStop.KILL_STOP_SCALE)
+
+## A tracked enemy still blocks the wave-clearing momentazo unless it is freed or queued for
+## deletion, already dying (its death tween runs -- e.g. a self-detonated Detonator, whose HP
+## never reached 0) or at 0 HP. One without a HealthComponent counts as alive.
+func _still_alive(enemy: Node) -> bool:
+	if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+		return false
+	var combat := enemy.get_node_or_null("EnemyCombatComponent")
+	if combat != null and combat.get("is_dying") == true:
+		return false
+	var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
+	return health == null or health.current_health > 0.0
 
 ## Silently free the non-blocking leftovers (no enemy_died, no scrap).
 func _clear_non_blocking() -> void:

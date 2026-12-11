@@ -53,6 +53,10 @@ extends Resource
 @export var bass_drop_radius: float = 10.0
 @export var bass_drop_damage: float = 90.0
 
+@export_group("Slide off")
+## BL-064: horizontal push (m/s) on Nick while he rests on an enemy body, until he falls off.
+@export var slide_off_speed: float = 5.0
+
 @export_group("Death and falls")
 ## K11 (D20): the death beat (s) before the respawn / game over. GameManager.begin_death_beat
 ## reads it through PlayerController.death_beat_seconds() (V13); GameManager.DEATH_BEAT_SECONDS
@@ -85,6 +89,7 @@ func validate() -> bool:
 		["combo_meter_tiers", _valid_combo_tiers()],
 		["bass_drop_radius", bass_drop_radius > 0.0],
 		["bass_drop_damage", bass_drop_damage >= 0.0],
+		["slide_off_speed", slide_off_speed > 0.0],
 		["death_beat_seconds", death_beat_seconds >= 0.0],
 		["fall_damage", fall_damage >= 0.0],
 		["fall_grace", fall_grace >= 0.0],

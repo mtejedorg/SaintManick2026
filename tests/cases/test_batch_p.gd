@@ -344,7 +344,7 @@ func test_p10_headliner_phase_two_shakes_stops_and_rings() -> void:
 	var shakes: Array = []
 	var stops: Array = []
 	SignalBus.camera_shake_requested.connect(func(s: float, d: float): shakes.append(Vector2(s, d)))
-	SignalBus.hit_stop_requested.connect(func(d: float, s: float): stops.append(Vector2(d, s)))
+	SignalBus.momentazo_requested.connect(func(d: float, s: float): stops.append(Vector2(d, s)))
 	var max_hp: float = boss.stats.max_health
 	boss._on_health_changed(max_hp * 0.4, max_hp)
 	assert_true(boss.phase_2_triggered, "Precondition: phase 2")

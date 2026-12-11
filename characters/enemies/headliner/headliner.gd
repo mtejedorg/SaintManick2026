@@ -251,11 +251,11 @@ func _on_health_changed(current: float, max_health: float) -> void:
 		if state_machine:
 			state_machine.transition_to("StateTransition")
 
-## P10: the phase-2 moment -- a heavy shake, a deep hit-stop (merged through the bus, so it
-## never cuts a longer stop such as Nick's death beat) and a magenta shock ring at the feet.
+## P10: the phase-2 moment -- a heavy shake, a deep hit-stop (a momentazo, merged through the bus via
+## momentazo_requested, so it never cuts a longer stop such as Nick's death beat) and a magenta shock ring at the feet.
 func _play_phase_2_moment() -> void:
 	SignalBus.camera_shake_requested.emit(PHASE_2_SHAKE_STRENGTH, PHASE_2_SHAKE_DURATION)
-	SignalBus.hit_stop_requested.emit(PHASE_2_HIT_STOP_DURATION, PHASE_2_HIT_STOP_SCALE)
+	SignalBus.momentazo_requested.emit(PHASE_2_HIT_STOP_DURATION, PHASE_2_HIT_STOP_SCALE)
 	SignalBus.screen_flash_requested.emit(PHASE_2_FLASH_ALPHA, PHASE_2_FLASH_SECONDS)
 	if is_inside_tree():
 		var feet := global_position - Vector3(0.0, EnemyStats.feet_offset_of(self), 0.0)

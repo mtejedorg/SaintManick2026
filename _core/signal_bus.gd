@@ -38,6 +38,9 @@ signal combo_reset()  # Alias emitted alongside combo_dropped for HUD clarity
 ## subsequent hit while capped.
 signal combo_capped()
 signal hit_stop_requested(duration: float, time_scale: float)
+## A hit-stop that also slows the beat and the music (HitStop.MOMENTAZO_BEAT_FLOOR);
+## hit_stop_requested stays the normal stop.
+signal momentazo_requested(duration: float, time_scale: float)
 signal camera_shake_requested(strength: float, duration: float)
 signal player_hit_landed(damage_info: DamageInfo)
 ## Emitted by Hurtbox3D when a player attack connects. hit_type: "light" or "heavy".

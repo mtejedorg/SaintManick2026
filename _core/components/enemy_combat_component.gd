@@ -1,5 +1,7 @@
 extends Node
 
+const BodySlideOff := preload("res://_core/components/body_slide_off.gd")
+
 ## F4: emitted whenever a hit sets a stun (> 0). Grunts cancel their attack sequence on it
 ## (disarm the hitbox, drop the telegraph) so they never lunge without a fresh tell.
 signal stun_started()
@@ -15,6 +17,8 @@ signal stun_started()
 ## grunt high but carries it ~4 m, not across the arena.
 ## AA-M5 (D56): 18 -> 13, a launched target travels farther before it lands.
 @export var air_friction: float = 13.0
+## Horizontal push (m/s) on an enemy resting on top of Nick's capsule, until it falls off.
+@export var slide_off_speed: float = 5.0
 
 ## Hit reaction (F3): a short white-hot rim flash plus a squash on every non-absorbed hit.
 const HIT_FLASH_STRENGTH := 5.0
@@ -73,6 +77,19 @@ func _physics_process(delta: float) -> void:
 		horizontal = horizontal.move_toward(Vector2.ZERO, air_friction * delta)
 		enemy.velocity.x = horizontal.x
 		enemy.velocity.z = horizontal.y
+
+	_slide_off_player(enemy, delta)
+
+## Enemy bodies collide with the player body (the physics-layer contract), so one can land on
+## Nick's head, treat his capsule as floor and stay there, where his attacks cannot reach it.
+## Such an enemy is pushed off sideways and its own gravity brings it down. The reverse case
+## (Nick on an enemy) is PlayerController's, with the same push (body_slide_off.gd).
+func _slide_off_player(enemy: CharacterBody3D, delta: float) -> void:
+	if is_dying:
+		return
+	var player := BodySlideOff.floor_body(enemy, func(body: Node) -> bool: return body.is_in_group("player"))
+	if player:
+		BodySlideOff.slide_off(enemy, player, delta, slide_off_speed, player.get("current_path") != null)
 
 func _on_hit_received(damage_info: DamageInfo) -> void:
 	var enemy := get_parent() as CharacterBody3D

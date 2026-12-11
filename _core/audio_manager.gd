@@ -37,6 +37,9 @@ var _boss_music_active: bool = false
 # (e.g. Zones 1→2→3→4 all industrial) skip restarting the track from the top.
 var _current_music: String = ""
 
+# Music pitch_scale driven by HitStop during momentazos.
+var _music_pitch: float = 1.0
+
 func _ready() -> void:
 	_build_sfx_pool()
 	_connect_signals()
@@ -100,6 +103,22 @@ func set_music_volume(db: float) -> void:
 func set_ambience_volume(db: float) -> void:
 	if _ambience_player:
 		_ambience_player.volume_db = db
+
+## HitStop drives this during momentazos (beat-synced slow-down of the music players only);
+## ambience and SFX stay real-time by design (ambience is off the Conductor grid).
+func set_music_pitch(pitch: float) -> void:
+	_music_pitch = pitch
+	_apply_music_pitch()
+
+func get_music_pitch() -> float:
+	return _music_pitch
+
+func _apply_music_pitch() -> void:
+	# Untyped on purpose: a boss player freed with its scene would fail typed-array validation.
+	var players: Array = [_music_player, _boss_music_a, _boss_music_b]
+	for p: Variant in players:
+		if is_instance_valid(p):
+			(p as AudioStreamPlayer).pitch_scale = _music_pitch
 
 ## D52 (b): the music ducks under a low-pass (an AudioEffectLowPassFilter on the Music bus,
 ## cutoff swept down to MUSIC_LOWPASS_CUTOFF_HZ over MUSIC_LOWPASS_SECONDS) while the elevator's
@@ -200,6 +219,7 @@ static func should_stop_music_on_death(lives_remaining: int) -> bool:
 ## track that is already running, so a surviving zone track is not restarted).
 func _on_player_respawned() -> void:
 	set_music_lowpass(false) # D52 (b)
+	set_music_pitch(1.0)
 	var clip := music_for_tier(tier_for_zone(GameManager.checkpoint_zone))
 	if clip != "":
 		play_music(clip)
@@ -323,6 +343,7 @@ func _on_boss_died() -> void:
 ## the last track so the first zone entry starts its music fresh.
 func _on_run_started() -> void:
 	set_music_lowpass(false) # D52 (b)
+	set_music_pitch(1.0)
 	_boss_music_active = false
 	_current_music = ""
 
@@ -372,6 +393,7 @@ func _ensure_players() -> void:
 		_music_player = root.get_node_or_null("MusicPlayer")
 	if _ambience_player == null:
 		_ambience_player = root.get_node_or_null("AmbiencePlayer")
+	_apply_music_pitch()
 
 
 ## Called by the main scene after it's ready so players are registered immediately.
@@ -380,6 +402,7 @@ func register_scene_players(
 		ambience: AudioStreamPlayer) -> void:
 	_music_player = music
 	_ambience_player = ambience
+	_apply_music_pitch()
 
 
 ## Called by the boss scene on _ready() to register the two phase players.
@@ -391,3 +414,4 @@ func register_boss_music_players(
 		phase_b: AudioStreamPlayer) -> void:
 	_boss_music_a = phase_a
 	_boss_music_b = phase_b
+	_apply_music_pitch()

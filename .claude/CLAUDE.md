@@ -11,6 +11,7 @@ Design source of truth: `Documents/GDD.md`. Full architecture contracts: `Docume
 - **Implementation executor:** multi-file work routes through the agent system (see Agent routing); `senior-dev` decides when to hand off to cravify/Antigravity. Never invoke cravify directly. Implementers `developer-sonnet` / `developer-haiku` live in the author's `~/.claude/agents/` (outside this repo); `senior-dev` plans and reviews on opus and delegates the code to them.
 - **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `PROJECT_MAP.md` (generated code map, see `tools/codemap/README.md`) · `Documents/` (design truth) · `BACKLOG.md` (open work) · `STRUCTURE.md` (repo map).
 - **Commits:** conventional style with scope — `feat(player): …`, `fix(audio): …`, `docs(claude): …`. End of session → `/housekeeping` (`/hk`): commit, MemPalace sync, refresh PROJECT_MAP.md.
+- **Branches (owner direction 2026-12-11):** `develop` is the working branch; `master` only receives what was tested on `develop`. Feature work goes on a topic branch cut from `develop` (`feat/…`, `fix/…`, or `claude/…` for agent sessions) and returns to `develop` through a PR once the validation protocol passes. `develop` → `master` is a PR the owner merges after a hand test of the build. Never commit straight to `master`; hotfixes branch from `master` and are merged back into both.
 
 ## Repo map
 ```
@@ -18,7 +19,7 @@ _core/            autoloads (+ debug-only dev/site_capture.gd SiteCapture) + sha
 characters/       player/ (states, camera_states/, combos/), enemies/<type>/, shared/
 levels/           slice/vertical_slice.tscn (main scene), components/, factory/
 ui/  vfx/  assets/  audio/   feature-based UI · effects · shaders+materials · OGG music+SFX
-tests/            run_tests.gd + framework/ + cases/ (771 tests across 87 case files)
+tests/            run_tests.gd + framework/ + cases/ (808 tests across 90 case files)
 Documents/        GDD.md · CodeArchitecture.md · VerticalSlice.md · LevelOne.md · tools/balance_tool.html
 BACKLOG.md  STRUCTURE.md   root: all open work (see Backlog) · the full "where is X" map of the repo
 2D_Assets/ 3D_Assets/ AIConcepts/   art source + generated output — each has a MANIFEST.md (index: ASSETS.md)
@@ -42,7 +43,7 @@ test -x "$GODOT" || { echo "BINARY MISSING — abort"; exit 1; }
 grep -iE "SCRIPT ERROR|Parse Error|Compile Error|Failed to load|SHADER ERROR|Failed loading resource|No loader found|Blender path|clash|renamed|already in the scene|Load Error" /tmp/imp.log /tmp/smoke_title.log /tmp/smoke.log
 ```
 
-Pass = exit 0, zero grep hits, **tests ≥ 200 and never decreasing** (771 as of 2026-10-30), zero-warning smoke logs apart from the three known exit-time audio-leak lines (`ObjectDB instances leaked`, `resources still in use`, `Lambda capture … freed`) — any new warning is a regression. The Zone 1 encounter now genuinely fires during the slice smoke (the player starts inside its trigger), so a spawner/encounter regression shows up here first.
+Pass = exit 0, zero grep hits, **tests ≥ 200 and never decreasing** (808 as of 2026-12-11), zero-warning smoke logs apart from the three known exit-time audio-leak lines (`ObjectDB instances leaked`, `resources still in use`, `Lambda capture … freed`) — any new warning is a regression. The Zone 1 encounter now genuinely fires during the slice smoke (the player starts inside its trigger), so a spawner/encounter regression shows up here first.
 
 **Visual gate (run after anything that touches scenes, materials, shaders, lights or models):** `"$GODOT" --path "$PROJ" res://tools/capture/capture_scene.tscn -- --out=res://Captures/<name>/` renders every zone at the real drone camera plus HUD, menus and a character lineup (window flashes ~40 s), and READ the PNGs. `tools/capture/probe_meshes.gd` (headless) prints skeleton/tris/bounds for candidate meshes; `tools/capture/mesh_gallery.gd` renders them; `tools/capture/probe_triggers.tscn` (headless) proves the player body trips the slice's triggers. `Captures/` is git-ignored. Touching models/animation? Also grep `track|bone|skeleton|clip|animation` (case-insensitive).
 

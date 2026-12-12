@@ -4,7 +4,7 @@
 
 ## Lookup order
 1. Does X exist / what assets are there: `ASSETS.md` and the `MANIFEST.md` of `2D_Assets`, `3D_Assets`, `AIConcepts`. They are mechanically maintained: trust them over globbing.
-2. How X connects to Y, architecture, signal paths: Grep/Glob the `.gd` / `.tscn` files. graphify does not support GDScript or Godot scenes (no `.gd` / `.tscn` extractor as of v0.9.9): do not route architecture questions there.
+2. How X connects to Y, architecture, signal paths: start from `PROJECT_MAP.md` (generated; grep its `## ` headings, never read it whole), then prove it in the `.gd` / `.tscn` files with Grep/Glob. Dynamic wiring is not in the map.
 3. Why / decisions / rejected alternatives / session history: MemPalace (`mempalace_search`, `mempalace_kg_query`, `mempalace_diary_read`).
 4. Current state (zone count, feature status): `BACKLOG.md` (open work) and `git log` (what shipped).
 5. Design spec content (zone pacing, character voice, item copy): the file in `Documents/` (`GDD.md`, `VerticalSlice.md`, `LevelOne.md`, `CodeArchitecture.md`). MemPalace holds only a pointer and status.

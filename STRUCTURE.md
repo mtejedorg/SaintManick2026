@@ -38,7 +38,7 @@ A map of the repository for finding the right file fast. It lists what each fold
 | Screenshot tools, mesh probes, trigger probe | `tools/capture/` |
 | Tests | `tests/cases/` (runner: `tests/run_tests.gd`) |
 | The public site | `docs/site/` |
-| Agent definitions | `.claude/agents/` |
+| Project facts for the shared agent roles (the roles live outside the repo) | `.claude/facts/` |
 | Project instructions for agents | `.claude/CLAUDE.md` |
 
 ## Folders
@@ -65,5 +65,5 @@ A map of the repository for finding the right file fast. It lists what each fold
 ### Art source and archive (not loaded by the game)
 - **`2D_Assets/`**, **`3D_Assets/`**, **`AIConcepts/`** - source and generated art; each has a `MANIFEST.md`. The HUD copies the game uses live in `ui/hud/art/` and `ui/menus/art/`, never in `2D_Assets/`.
 - **`Animations/`** - Mixamo packs, including the rigged `nick_body_v2.fbx`.
-- **`Captures/`** (git-ignored), **`Build/`**, **`Renders_and_Videos/`**, **`old/`** - output and archive. Never edit; excluded from graphify.
-- **`graphify-out/`** - the structure graph; goes stale, see `.claude/CLAUDE.md`.
+- **`Captures/`** (git-ignored), **`Build/`**, **`Renders_and_Videos/`**, **`old/`** - output and archive. Never edit.
+- **`graphify-out/`** (git-ignored) - leftover of the old structure graph, replaced by `PROJECT_MAP.md`; its deletion is BL-058.

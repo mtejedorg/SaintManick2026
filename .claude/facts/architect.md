@@ -16,7 +16,7 @@ Godot 4 project.
 - Resource configs over magic numbers.
 - Pool reuse over spawn-and-free for bullets and particles.
 - CanvasLayer order: HUD (bottom), dialogue, pause (top).
-- graphify does not support GDScript or `.tscn`: grep the files for code questions.
+- `PROJECT_MAP.md` only orients (dynamic wiring is invisible to it): grep the files to prove a code claim.
 
 ## Wrap-up
 1. Run `housekeeping` (MemPalace wing `saint-manick`; only you file drawers).

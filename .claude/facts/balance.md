@@ -33,4 +33,4 @@ none
 - Test gate after `apply`: the validation protocol in `.claude/CLAUDE.md` (includes the parity test).
 
 ## Status
-No balance scripts; changes go by patches.
+No balance scripts (BL-073, deferred by Maestro 2026-12-13); changes go by patches.

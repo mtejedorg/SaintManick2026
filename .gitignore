@@ -45,3 +45,6 @@ Captures/
 # godot-map query graph (PROJECT_MAP.md itself is committed; see tools/codemap/README.md)
 .godot-map/
 
+
+# Backlog changes waiting for the remote store (backlog skill)
+.backlog-pending.jsonl

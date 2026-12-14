@@ -20,7 +20,7 @@ Godot 4.6.3, Forward+, GDScript, Control-node UI with `ui/theme/neon_theme.tres`
 - Presentation: `ui/hud/` (`hud.gd`, `ability_bar`, `hud_hints`, `input_overlay`, `low_hp_vignette.gdshader`, `zone_title_card`), `_core/juice/hit_stop.gd`, `vfx/`, `characters/shared/character_visual.gd`.
 - Tuning constants: `Resource` configs (`.tres`), no magic numbers (CA 6). Colours: no palette asset yet; colour language in `Documents/CodeArchitecture.md` section 14 (magenta and amber floor rings mean telegraph, spawn or shock ring) and the neon-rim art direction in `.claude/CLAUDE.md`. Words: in the scenes and scripts (no text table).
 - The rule for feedback: signals over direct calls, `SignalBus` for global events only (CA 5); damage flows one way (CA 10). Brief rule: none.
-- Design docs: `Documents/` (GDD.md, VerticalSlice.md, LevelOne.md). State doc: `BACKLOG.md`. Player-facing reference to keep in sync: none.
+- Design docs: `Documents/` (GDD.md, VerticalSlice.md, LevelOne.md). State: the backlog (`/backlog` skill). Player-facing reference to keep in sync: none.
 
 ## Files that are not yours
 `old/`, `Build/`, `Renders_and_Videos/`; any file another session has dirty.

@@ -13,7 +13,7 @@ Godot 4.6.3 (Forward+), GDScript only. A 3D project filmed by a constrained came
 ## Rule documents
 - Structure map: `STRUCTURE.md` (hand-kept) and the generated `PROJECT_MAP.md`; freshness check: `"$USERPROFILE/.venvs/godot-map/Scripts/godot-map.exe" . --no-trees --check` (exit 1 = stale; regenerate without `--check`). `PROJECT_MAP.md` is about 80k characters: grep its `## ` headings or use `--who`.
 - Rules: `Documents/CodeArchitecture.md`, sections 1-14 (cite as `CA <n>`); the locked-contract summary, the Godot gotchas and the design rules in `.claude/CLAUDE.md`. The rules carry no IDs and no enforcement field yet: the first audit should propose IDs and say, per rule, which test or check enforces it (or NONE). Lens criteria: none written yet; use the lenses below. Stale lines: none listed.
-- State doc: `BACKLOG.md` (open work, owner decisions) and `git log`; MemPalace wing `saint-manick` for the why.
+- State: the backlog (`/backlog` skill; open work, owner decisions) and `git log`; MemPalace wing `saint-manick` for the why.
 
 ## Lenses
 | Lens | Agent | Rule areas | Finding prefix |

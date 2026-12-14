@@ -26,4 +26,4 @@ Godot 4 project.
 4. Add new agents or systems to the routing table in `.claude/CLAUDE.md`.
 5. Add test cases to `TESTPLAN.md` for anything new that shipped.
 6. Update the design docs in `Documents/` if a mechanic or level changed significantly.
-7. Update `BACKLOG.md` with the backlog skill. It is the single source of open work.
+7. Update the backlog with the backlog skill (remote store). It is the single source of open work.

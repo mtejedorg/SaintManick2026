@@ -1,6 +1,6 @@
 # Qa-reviewer facts: Saint Manick
 
-Godot project, GDScript. Before reviewing a change that touches a contract, ask `librarian` whether a decision or `BACKLOG.md` item covers it.
+Godot project, GDScript. Before reviewing a change that touches a contract, ask `librarian` whether a decision or backlog item covers it.
 
 ## Checklist (every diff)
 

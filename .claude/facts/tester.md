@@ -4,7 +4,7 @@ Godot game (desktop build).
 
 ## Before designing tests
 - Always read `TESTPLAN.md`.
-- For what is shippable or in flight (zone count, boss, live systems) check `BACKLOG.md` or ask `librarian`.
+- For what is shippable or in flight (zone count, boss, live systems) check the backlog (`/backlog` skill) or ask `librarian`.
 
 ## Run on every feature change
 Golden path; rapid repeat; cancel mid-action; edge of bounds (walls, enemies, death); state conflicts (cutscene, dialogue, pause, death); regression of the previous feature. Also alt-tab, mashing during transitions, speedrunner skips (are they intentional?).

@@ -16,7 +16,7 @@
     "zone": 128,
     "boss": 160
   },
-  "style": "~/.claude/skills/audiogen/references/styles/saintmanick.md",
+  "style": "tools/audio/STYLE.md",
   "manifest": "audio/MANIFEST.md",
   "briefs_dir": "docs/audio"
 }

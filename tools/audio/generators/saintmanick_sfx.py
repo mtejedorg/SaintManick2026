@@ -1,10 +1,11 @@
 """Saint Manick audio generators: slice SFX and music loops (audiogen).
 
-Run through the CLI, which puts the shared library on the path:
-  python ~/.claude/skills/audiogen/scripts/audiogen.py render --config tools/audio/audio.json
+Run through the CLI, which puts the shared library on the path (<audiogen> is the audiogen
+skill's folder; the skill names it when loaded):
+  python <audiogen>/scripts/audiogen.py render --config tools/audio/audio.json
 
 Tone (owner choice 2026-11-19): neon-noir synthwave plus industrial percussion. This is a
-recommendation, not a spec: see ~/.claude/skills/audiogen/references/styles/saintmanick.md.
+recommendation, not a spec: see tools/audio/STYLE.md.
 File names equal the existing slice clips (AudioManager plays them by name).
 Ambience clips are not rendered here: the CLI has no ambience kind and no mastering target.
 """

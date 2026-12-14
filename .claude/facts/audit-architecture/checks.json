@@ -1,0 +1,41 @@
+{
+  "_about": "Saint Manick checks for the architecture audit of the shared `audit` skill (<audit>/architecture/scripts/mechanical_checks.py; the kinds are described at its top). Each check names the section of Documents/CodeArchitecture.md (CA) or of .claude/CLAUDE.md it serves. Edit this file in the same commit as the rule.",
+  "vars": {
+    "RUNTIME_EXCLUDES": [":(exclude)tests", ":(exclude)old", ":(exclude)tools", ":(exclude)Build"]
+  },
+  "comment_prefixes": ["#", "##", "//"],
+  "sets": {
+    "runtime": {"prefix": "", "ext": [".gd"], "exclude_prefix": ["tests/", "old/", "tools/", "Build/"]},
+    "tests": {"prefix": "tests/cases", "ext": [".gd"]}
+  },
+  "checks": [
+    {"name": "user_data_outside_save", "rule": "CA 11", "kind": "allowlist",
+     "what": "Only SaveManager touches user:// (site_capture.gd is the documented exemption: screenshots, never game data)",
+     "pattern": "user://", "include": ["*.gd"], "exclude": ["@RUNTIME_EXCLUDES"],
+     "allow": ["_core/persistence/save_manager.gd", "_core/dev/site_capture.gd"]},
+    {"name": "clock_reads", "rule": "CA 7", "kind": "allowlist",
+     "what": "No gameplay system reads a clock or the audio position: the Conductor is the heartbeat (site_capture.gd only stamps file names)",
+     "pattern": "get_playback_position|Time\\.get_ticks|AudioServer\\.get_time",
+     "include": ["*.gd"], "exclude": ["@RUNTIME_EXCLUDES"],
+     "allow": ["_core/conductor.gd", "_core/dev/site_capture.gd"]},
+    {"name": "nodes_2d", "rule": "CA 8", "kind": "allowlist",
+     "what": "2.5D means 3D nodes: never Node2D, CharacterBody2D, Area2D or RigidBody2D",
+     "pattern": "\\b(Node2D|CharacterBody2D|Area2D|RigidBody2D)\\b",
+     "include": ["*.gd", "*.tscn"], "exclude": ["@RUNTIME_EXCLUDES"], "allow": []},
+    {"name": "godot3_shader_keywords", "rule": "CLAUDE gotchas", "kind": "allowlist",
+     "what": "Godot 4 shaders: depth_draw_never (not depth_draw_disabled), a hint_screen_texture uniform (not SCREEN_TEXTURE)",
+     "pattern": "\\bdepth_draw_disabled\\b|\\bSCREEN_TEXTURE\\b",
+     "include": ["*.gdshader"], "exclude": ["@RUNTIME_EXCLUDES"], "allow": []},
+    {"name": "res_file_exists", "rule": "CLAUDE gotchas", "kind": "allowlist",
+     "what": "No FileAccess.file_exists on res:// (false in exported builds): use ResourceLoader.exists",
+     "pattern": "FileAccess\\.file_exists\\(\"res://",
+     "include": ["*.gd"], "exclude": ["@RUNTIME_EXCLUDES"], "allow": []},
+    {"name": "signal_bus_uses", "rule": "CA 5", "kind": "info",
+     "what": "SignalBus references (global events only; parent-child talk uses node signals)",
+     "pattern": "SignalBus\\.", "include": ["*.gd"], "exclude": ["@RUNTIME_EXCLUDES"]},
+    {"name": "largest_runtime_files", "rule": "CA 1", "kind": "largest_files",
+     "what": "The longest runtime scripts (lines): CA 1 wants small single-purpose scripts", "files": "runtime", "top": 10},
+    {"name": "test_methods", "rule": "validation", "kind": "count_in_files",
+     "what": "Test methods (func test_) in tests/cases: must reach 200 and never decrease", "files": "tests", "pattern": "(?m)^func test_"}
+  ]
+}

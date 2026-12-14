@@ -3,7 +3,7 @@
 Engine: godot. Counts at creation: 19 files, 8 placeholders, 2 unwired.
 Generators: `tools/audio/generators/`. Config: `tools/audio/audio.json`.
 Regenerate and check: see the "Audio" section of the project CLAUDE.md.
-Conventions (formats, mastering targets, loop rules): `~/.claude/skills/audiogen/references/conventions.md`.
+Conventions (formats, mastering targets, loop rules): `references/conventions.md` in the audiogen skill.
 
 Columns: **Source** says whether a generator in `tools/audio/generators/` defines this file name.
 **State** is `placeholder` when a `PLACEHOLDER.md` lists the file, otherwise `final?` (nobody has confirmed it).

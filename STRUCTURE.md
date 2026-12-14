@@ -66,4 +66,3 @@ A map of the repository for finding the right file fast. It lists what each fold
 - **`2D_Assets/`**, **`3D_Assets/`**, **`AIConcepts/`** - source and generated art; each has a `MANIFEST.md`. The HUD copies the game uses live in `ui/hud/art/` and `ui/menus/art/`, never in `2D_Assets/`.
 - **`Animations/`** - Mixamo packs, including the rigged `nick_body_v2.fbx`.
 - **`Captures/`** (git-ignored), **`Build/`**, **`Renders_and_Videos/`**, **`old/`** - output and archive. Never edit.
-- **`graphify-out/`** (git-ignored) - leftover of the old structure graph, replaced by `PROJECT_MAP.md`; its deletion is BL-058.

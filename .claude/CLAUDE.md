@@ -167,6 +167,8 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · PROJ
 **Starting a feature or bugfix, in order:** the backlog (is it blocked/done already?) → CodeArchitecture §X for the contract you're touching → MemPalace only if still blocked or the change contradicts a past decision.
 
 ## Housekeeping
-- **MemPalace** wing `saint-manick` is the single spelling (the `SaintManick` drawers were merged in on 2026-11-18). No git hook for the map; housekeeping regenerates `PROJECT_MAP.md`.
+- MemPalace: enabled, wing `saint_manick`
+- graphify: enabled (server)
+- **MemPalace** wing `saint_manick` is the single spelling: the server stores wing names in lower case with underscores, so `saint-manick` reaches the same wing (the `SaintManick` drawers were merged in on 2026-11-18). The code graph is `/data/graphs/saintmanick2026` (`@develop` for develop). No git hook for the map; housekeeping regenerates `PROJECT_MAP.md`.
 - `code-architect` owns the housekeeping run (`/housekeeping`) and files the MemPalace drawers; the librarian only reads.
 - Last housekeeping: 718bf8f (2026-12-10)

@@ -4,8 +4,7 @@
 encounter flow, pacing, set pieces, enemy and obstacle placement, zone transitions, narrative
 moments, difficulty within a zone.
 
-Model: run on `opus` by default (owner direction 2026-11-18); `sonnet` only for a small,
-well-specified task such as a one-room tweak.
+Model: the shared agent's own (`sonnet`); the project sets no override (owner decision 2026-12-15).
 
 ## Principles
 - Zone N should show a harmless version of a new enemy behavior or counter in zone N+1.

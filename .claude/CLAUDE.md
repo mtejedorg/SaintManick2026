@@ -9,7 +9,7 @@ Design source of truth: `Documents/GDD.md`. Full architecture contracts: `Docume
 - **Engine:** Godot 4.6.3 stable, Forward+, GDScript only. Headless/console binary: `C:\Users\MARCO\Tools\Godot\Godot_v4.6.3-stable_win64_console.exe` (the validation protocol below depends on it).
 - **Art generation:** local ComfyUI (`D:\AI\ComfyUI\ComfyUI_windows_portable_stable`) driven by the `assetforge` skill (2D art, one-shot meshes) and `modelgen` (full character pipeline; mesh backends in priority order Tripo → Rodin → Meshy → local TRELLIS). Blender cleanup runs over the Blender MCP socket on :9876.
 - **Implementation executor:** multi-file work routes through the agent system (see Agent routing); `senior-dev` decides when to hand off to cravify/Antigravity. Never invoke cravify directly. Implementers `developer-sonnet` / `developer-haiku` live in the author's `~/.claude/agents/` (outside this repo); `senior-dev` plans and reviews on opus and delegates the code to them.
-- **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `PROJECT_MAP.md` (generated code map, see `tools/codemap/README.md`) · `Documents/` (design truth) · `BACKLOG.md` (open work) · `STRUCTURE.md` (repo map).
+- **Knowledge infra:** MemPalace MCP (decision history) · `ASSETS.md` + per-folder `MANIFEST.md` (asset inventory) · `PROJECT_MAP.md` (generated code map, see `tools/codemap/README.md`) · `Documents/` (design truth) · the backlog (open work, remote store, see Backlog) · `STRUCTURE.md` (repo map).
 - **Commits:** conventional style with scope — `feat(player): …`, `fix(audio): …`, `docs(claude): …`. End of session → `/housekeeping` (`/hk`): commit, MemPalace sync, refresh PROJECT_MAP.md.
 - **Branches (owner direction 2026-12-11):** `develop` is the working branch; `master` only receives what was tested on `develop`. Feature work goes on a topic branch cut from `develop` (`feat/…`, `fix/…`, or `claude/…` for agent sessions) and returns to `develop` through a PR once the validation protocol passes. `develop` → `master` is a PR the owner merges after a hand test of the build. Never commit straight to `master`; hotfixes branch from `master` and are merged back into both.
 
@@ -21,7 +21,7 @@ levels/           slice/vertical_slice.tscn (main scene), components/, factory/
 ui/  vfx/  assets/  audio/   feature-based UI · effects · shaders+materials · OGG music+SFX
 tests/            run_tests.gd + framework/ + cases/ (808 tests across 90 case files)
 Documents/        GDD.md · CodeArchitecture.md · VerticalSlice.md · LevelOne.md · tools/balance_tool.html
-BACKLOG.md  STRUCTURE.md   root: all open work (see Backlog) · the full "where is X" map of the repo
+BACKLOG.md  STRUCTURE.md   root: a notice (open work is in the remote store, see Backlog) · the full "where is X" map of the repo
 2D_Assets/ 3D_Assets/ AIConcepts/   art source + generated output — each has a MANIFEST.md (index: ASSETS.md)
 Animations/       Mixamo packs — incl. the RIGGED nick_body_v2.fbx (see gotchas)
 old/  Build/  Renders_and_Videos/   archive & output — never edit (godot-map still lists the 7 old .cs files in old/, ignore them)
@@ -91,13 +91,15 @@ Autoloads (`_core/`): `SignalBus` · `Conductor` · `SaveManager` · `GameManage
 - Art direction is **neon rim, not baked textures** — modelgen/assetforge meshes always pass `--style neon --accent R G B` in Stage 3B (cyan `0.0 0.85 1.0` default, magenta for brutes, orange for explosives).
 - Audio: OGG **Vorbis** only; music sits on the Conductor grid (zones 128 BPM, boss 160 BPM). AudioManager no-ops on missing files by design — check `.import` existence + `default_bus_layout.tres` (Music −6 dB, Ambience −9 dB) before suspecting wiring.
 
-## Backlog — the single list of open work (`BACKLOG.md`, repo root)
-`BACKLOG.md` replaced `Documents/HANDOFF.md` on 2026-10-29 (the old handoff, with the full batch A–AA history, stays readable with `git show cc44c6a:Documents/HANDOFF.md`). It holds every open task, bug, idea, debt item and owner decision, one line each. **Every agent follows these rules:**
-- **Read before you start.** Run the `/backlog` skill (`list`) at the start of a feature or bugfix. Check the item is not already done or waiting on a deferred owner decision. Do not open `BACKLOG.md` whole.
+## Backlog — the single list of open work (remote store)
+- Backlog: enabled, remote `saintmanick2026` (default branch `develop`)
+
+Since 2026-12-14 the backlog lives in the remote backlog store, project `saintmanick2026`, with the IDs it had in `BACKLOG.md` (now only a notice; the file replaced `Documents/HANDOFF.md` on 2026-10-29, whose batch A–AA history stays readable with `git show cc44c6a:Documents/HANDOFF.md`). It holds every open task, bug, idea, debt item and owner decision, one line each, and each item carries the branch where its change is made. The `/backlog` skill reads and writes it through the `backlog_*` tools; filing or closing an item needs no commit. If the tools are unavailable, `bk.py queue` keeps the change in `.backlog-pending.jsonl` until they return. **Every agent follows these rules:**
+- **Read before you start.** Run the `/backlog` skill (`list`) at the start of a feature or bugfix. Check the item is not already done or waiting on a deferred owner decision. Do not dump the whole backlog.
 - **File it, don't just say it.** Any follow-up, bug found in passing, idea, doc drift or owner deferral goes into the backlog in the same session with the `/backlog` skill (`add "Title" "detail" -p P2 -t task -r "path:line"`). A follow-up that lives only in chat, a report or a code comment is lost.
-- **Close it when it lands.** `/backlog done <id> "commit <hash>"`. Never delete lines; IDs are never reused.
+- **Close it when it lands.** `/backlog done <id> "commit <hash>"`. Never delete items; IDs are never reused.
 - **Deferred owner decisions (`decision`) are never resolved silently.** Surface them; the owner answers.
-- **Use the `/backlog` skill, not the editor** for BACKLOG.md. Chain several adds in one Bash call with `&&`, never in parallel (they race for the same ID). Specialist agents (including `code-architect` at housekeeping) record state here instead of editing a handoff document.
+- **Use the `/backlog` skill, never `BACKLOG.md`**: the file is a notice. After a git merge of branch X into Y, housekeeping calls `backlog_merge(saintmanick2026, X, Y)` so X's unfinished items move to Y. Specialist agents (including `code-architect` at housekeeping) record state here instead of editing a handoff document.
 - `STRUCTURE.md` is the map of the repository. When you add or move a folder, a scene family or a tool, update it in the same change.
 
 ## Agent routing
@@ -143,7 +145,7 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · PROJ
 |---|---|
 | Code flow, signal wiring, dependencies — "how does this system work *now*?" | Grep/Glob `.gd`/`.tscn` directly. Code is the only source of truth for code. |
 | Design specs, narrative, balance numbers | `Documents/` — GDD.md, VerticalSlice.md, zone docs |
-| Task status, blockers, remaining work, owner decisions | `BACKLOG.md` via the backlog script (see Backlog) |
+| Task status, blockers, remaining work, owner decisions | The backlog, via the `/backlog` skill (see Backlog) |
 | Booby traps that already bit once | `Documents/CodeArchitecture.md` §13–§14 + the gotchas above |
 | "Which file holds X?" / where to start looking | `STRUCTURE.md` |
 | Architecture contract/pattern being touched | `Documents/CodeArchitecture.md` (summary above) |
@@ -160,7 +162,7 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · PROJ
 - About 80k characters: never read it whole; grep the `## ` headings or use `--who`.
 - Invisible to it: `connect` on call results, `load(var)`, `uid://`. For "how does X call Y", grep the code.
 
-**Starting a feature or bugfix, in order:** `BACKLOG.md` (is it blocked/done already?) → CodeArchitecture §X for the contract you're touching → MemPalace only if still blocked or the change contradicts a past decision.
+**Starting a feature or bugfix, in order:** the backlog (is it blocked/done already?) → CodeArchitecture §X for the contract you're touching → MemPalace only if still blocked or the change contradicts a past decision.
 
 ## Housekeeping
 - **MemPalace** wing `saint-manick` is the single spelling (the `SaintManick` drawers were merged in on 2026-11-18). No git hook for the map; housekeeping regenerates `PROJECT_MAP.md`.

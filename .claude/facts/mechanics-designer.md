@@ -34,7 +34,7 @@ telegraphs, phases, per-zone difficulty, economy (XP, currency, drop rates).
 
 ## Project state
 Zone count, what shipped, whether a mechanic (for example parry) is implemented and
-meta-progression status change: check `BACKLOG.md` or ask `librarian` before designing.
+meta-progression status change: check the backlog (`/backlog` skill) or ask `librarian` before designing.
 
 ## Writing and tools
 Draft spec files in `Documents/`; `dataviz` skill for balance curves; `superpowers:brainstorming`

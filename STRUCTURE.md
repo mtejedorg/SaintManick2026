@@ -6,7 +6,7 @@ A map of the repository for finding the right file fast. It lists what each fold
 
 | Looking for | Open |
 |---|---|
-| Open work, decisions waiting on the owner | `BACKLOG.md` |
+| Open work, decisions waiting on the owner | The remote backlog store, project `saintmanick2026` (`/backlog` skill); `BACKLOG.md` is a notice |
 | Design rules, numbers, controls, enemies | `Documents/GDD.md` |
 | The slice zone by zone | `Documents/VerticalSlice.md` |
 | Level One design (not built) | `Documents/LevelOne.md` |

@@ -59,7 +59,7 @@ See **`TESTPLAN.md`** for the automated-coverage table and the manual playtest/r
 
 ## What's next
 
-Open work, owner decisions and ideas live in **[`BACKLOG.md`](BACKLOG.md)**. The game is in early development; the next milestones are real audio, a hands-on playtest, and Level One.
+Open work, owner decisions and ideas are tracked in the project backlog (kept outside the repository since 2026-12-14; see [`BACKLOG.md`](BACKLOG.md)). The game is in early development; the next milestones are real audio, a hands-on playtest, and Level One.
 
 ## Finding your way around
 

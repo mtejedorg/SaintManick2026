@@ -26,7 +26,7 @@ Triage: find the affected files with `PROJECT_MAP.md` (orientation), Glob or Gre
 - Nick is the player character. Fall out of world: return to last safe ground with an HP cost.
 
 ## State
-- For zone count, what shipped and in-flight work, check `BACKLOG.md` or ask `librarian`; do not trust a remembered snapshot.
+- For zone count, what shipped and in-flight work, check the backlog (`/backlog` skill) or ask `librarian`; do not trust a remembered snapshot.
 
 ## Tools
 - Bash for Godot headless validation after changes.

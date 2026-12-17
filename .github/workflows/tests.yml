@@ -1,0 +1,14 @@
+name: Tests
+
+on:
+  push:
+    branches: [master, develop]
+
+jobs:
+  tests:
+    uses: mtejedorg/claude-skills/.github/workflows/tests.yml@main
+    with:
+      python-version: ""
+      timeout-minutes: 30
+      install: curl -sSLo "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip && unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP" && "$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64" --headless --path . --import
+      test: '"$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64" --headless --path . --script tests/run_tests.gd'

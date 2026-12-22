@@ -2,10 +2,15 @@ name: Tests
 
 on:
   push:
-    branches: [master, develop]
+    branches: [master]
+  pull_request:
+    types: [closed]
+    branches: [develop]
+  workflow_dispatch:
 
 jobs:
   tests:
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
     uses: mtejedorg/claude-skills/.github/workflows/tests.yml@main
     with:
       python-version: ""

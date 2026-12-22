@@ -53,7 +53,7 @@ A map of the repository for finding the right file fast. It lists what each fold
 - **`audio/`** - OGG Vorbis only: `music/`, `sfx/`, `ambience/`. Placeholder tones today. Bus layout: `default_bus_layout.tres` at the root.
 
 ### Tests and tools
-- **`tests/`** - `run_tests.gd`, `framework/` (runner, base case, autoplay bot, slice harness, typing probe), `cases/` (one file per area). On every push to `master` and `develop`, `.github/workflows/tests.yml` runs the suite on GitHub Actions (Godot 4.6.3 Linux headless) through the shared workflow in `mtejedorg/claude-skills`.
+- **`tests/`** - `run_tests.gd`, `framework/` (runner, base case, autoplay bot, slice harness, typing probe), `cases/` (one file per area). On a push to `master`, a pull request merged into `develop` or a manual run, `.github/workflows/tests.yml` runs the suite on GitHub Actions (Godot 4.6.3 Linux headless) through the shared workflow in `mtejedorg/claude-skills`.
 - **`tools/capture/`** - `capture_scene.tscn` renders every zone, HUD and menus at the real drone camera; `probe_meshes.gd`, `mesh_gallery.gd`, `probe_triggers.tscn`.
 - **`tools/codemap/`** - pinned install and run notes for `godot-map`, which writes `PROJECT_MAP.md` at the repo root (and a git-ignored `.godot-map/graph.json`).
 

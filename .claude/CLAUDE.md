@@ -170,6 +170,8 @@ Rule of thumb: **files hold the current truth · MemPalace holds the why · PROJ
 - MemPalace: enabled, wing `saint_manick`
 - graphify: enabled (server)
 - Tests CI: enabled (`.github/workflows/tests.yml`)
+- Docs: enabled, `Documents/`
 - **MemPalace** wing `saint_manick` is the single spelling: the server stores wing names in lower case with underscores, so `saint-manick` reaches the same wing (the `SaintManick` drawers were merged in on 2026-11-18). The code graph is `/data/graphs/saintmanick2026` (`@develop` for develop). No git hook for the map; housekeeping regenerates `PROJECT_MAP.md`.
+- MemPalace also holds document cards (room `docs` of the wing): what a document is and its path, never a copy. Cards are created lazily as documents are touched, not backfilled in one go.
 - `code-architect` owns the housekeeping run (`/housekeeping`) and files the MemPalace drawers; the librarian only reads.
 - Last housekeeping: 718bf8f (2026-12-10)

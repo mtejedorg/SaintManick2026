@@ -2,7 +2,7 @@
 
 ## Project
 Godot **4.6.3** (Forward+), GDScript. 2.5D Action-Roguelite Beat'em up — this is a **3D project** filmed by a constrained camera: `CharacterBody3D`, `Area3D`, `Node3D`. Never `Node2D`/`CharacterBody2D`.
-Vertical slice (Zones 1–10) complete, dressed and audited through round 4 (Oct 2026). Player character: Nick. Main scene: `ui/menus/title_screen.tscn`. Two entry points (owner direction 2026-10-27): **START DEMO** → loadout pick → the slice, no shop, nothing banked; **START RUN** → Level One (not built yet; stands in as Karen's Shop → the slice). Mid-term target: public demo first, then a production-quality Level One with the shop. The slice itself is `levels/slice/vertical_slice.tscn`.
+Vertical slice (Zones 1–10) complete, dressed and audited through round 4 (Oct 2026). Player character: Nick. Main scene: `ui/menus/title_screen.tscn`. Two entry points (owner direction 2026-10-27): **START DEMO** → loadout pick → the slice, no shop, nothing banked; **START RUN** → Level One (stands in as Karen's Shop → the slice until Level One is built; status in the backlog). Mid-term target: public demo first, then a production-quality Level One with the shop. The slice itself is `levels/slice/vertical_slice.tscn`.
 Design source of truth: `Documents/GDD.md`. Full architecture contracts: `Documents/CodeArchitecture.md` — read §7 (Conductor) before touching anything beat-driven.
 
 ## Stack & toolchain
@@ -19,7 +19,7 @@ _core/            autoloads (+ debug-only dev/site_capture.gd SiteCapture) + sha
 characters/       player/ (states, camera_states/, combos/), enemies/<type>/, shared/
 levels/           slice/vertical_slice.tscn (main scene), components/, factory/
 ui/  vfx/  assets/  audio/   feature-based UI · effects · shaders+materials · OGG music+SFX
-tests/            run_tests.gd + framework/ + cases/ (808 tests across 90 case files)
+tests/            run_tests.gd + framework/ + cases/ (case files; the current count is in the validation protocol below)
 Documents/        GDD.md · CodeArchitecture.md · VerticalSlice.md · LevelOne.md · tools/balance_tool.html
 BACKLOG.md  STRUCTURE.md   root: a notice (open work is in the remote store, see Backlog) · the full "where is X" map of the repo
 2D_Assets/ 3D_Assets/ AIConcepts/   art source + generated output — each has a MANIFEST.md (index: ASSETS.md)

@@ -11,7 +11,7 @@ Triage: find the affected files with `PROJECT_MAP.md` (orientation), Glob or Gre
 - Any feature touching 2 or more files, any cross-component bug, any new system: `developer-sonnet`.
 - Single-file typo or constant change: `developer-haiku` or inline.
 - Parallel implementers only on disjoint file sets.
-- Cravify / Antigravity is OFF (usage exhausted): never invoke it.
+- Never invoke Cravify / Antigravity.
 - `model: "fable"` only per call under the "Models" policy in `.claude/CLAUDE.md`, never for implementation. Always pass an explicit model.
 
 ## Architecture rules
